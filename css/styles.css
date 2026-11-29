@@ -13,36 +13,32 @@ Con fuente Reticulum 3 y CAPS en calendario
 }
 
 :root {
-  --bg-deep: #fff5e6;
-  --bg-panel: #ffffff;
-  --bg-elevated: #fff9f0;
-  --bg-input: #ffffff;
-  --terracotta: #ff8c69;
-  --terracotta-dark: #ff6b4a;
-  --brick-red: #ff7f66;
+  /* ── Movimiento ── (ver IDENTIDAD-VISUAL.md §6)
+     Entradas: ease-out fuerte. Salidas: ease-in corto.
+     Movimiento sobre la pantalla (paneles empujándose): curva de cajón. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-panel: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-press: 140ms;
+  --dur-fast: 200ms;
+  --dur-exit: 150ms;
+  --dur-panel: 360ms;
+
   --border: #ffd4b8;
-  --border-accent: #ff6b9d;
   --text: #4a3a32;
   --text-muted: #8b7355;
   --accent: #ff6b9d;
   --accent-2: #9bff33;
   --accent-3: #33ccff;
-  --accent-4: #ffcc33;
   --accent-5: #ff9933;
-  --cat-personal: #a855f7;
-  --cat-trabajo: #3b82f6;
-  --cat-escuela: #eab308;
-  --cat-salud: #ef4444;
-  --cat-otro: #6b7280;
-  --warning: #ffaa00;
   --danger: #ff4444;
   --hunger: #ff9500;
   --happiness: #ff6b9d;
   --health: #33cc66;
   --radius: 8px;
   --radius-lg: 16px;
-  --shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  --shadow-neon: 0 0 20px rgba(0, 0, 0, 0.15);
   --font-body: "Inter", system-ui, -apple-system, sans-serif;
   --font-pixel: "Press Start 2P", monospace;
   --font-graffiti: "Reticulum3", "Permanent Marker", cursive;
@@ -106,57 +102,11 @@ SCREENS
 .screen { display: none; min-height: 100dvh; width: 100%; }
 .screen.active { display: block; }
 
-#screen-login {
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem;
-  position: relative;
-}
-#screen-login.active { display: flex; }
-
 #screen-dashboard {
-  display: none;
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
-  gap: 0;
-  position: relative;
-  z-index: 2;
   height: 100vh;
-  height: 100dvh;
-  overflow: hidden;
 }
-#screen-dashboard.active { display: flex; flex-direction: column; }
 
 /* ─── Login ─── */
-
-.login-card {
-  width: 100%;
-  max-width: 440px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 249, 240, 0.95) 100%);
-  border: 4px solid var(--border);
-  border-top: 5px solid var(--accent);
-  padding: 2.5rem;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2), 0 0 20px rgba(0, 0, 0, 0.15);
-  position: relative;
-  border-radius: var(--radius-lg);
-  z-index: 2;
-}
-
-.login-card::after {
-  content: "";
-  position: absolute;
-  bottom: -8px;
-  right: -8px;
-  width: 100%;
-  height: 100%;
-  border: 4px solid rgba(0, 0, 0, 0.2);
-  z-index: -1;
-  border-radius: var(--radius-lg);
-}
-
-.login-header { text-align: center; margin-bottom: 2rem; }
 
 .auth-tabs {
   display: flex;
@@ -181,7 +131,7 @@ SCREENS
   margin-bottom: -4px;
   position: relative;
   z-index: 2;
-  transition: all 0.2s;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, color var(--dur-fast) ease, filter var(--dur-fast) ease;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -189,7 +139,6 @@ SCREENS
 .auth-tab.active {
   color: var(--accent);
   border-bottom-color: var(--accent);
-  background: rgba(255, 255, 255, 0.9);
 }
 
 .pixel-tag {
@@ -206,25 +155,7 @@ SCREENS
   text-shadow: 0 0 8px rgba(51, 204, 255, 0.6);
 }
 
-.pixel-tag.sm { font-size: 0.5rem; padding: 0.3rem 0.5rem; }
-
-.pixel-title {
-  font-family: var(--font-pixel);
-  font-size: clamp(1rem, 5vw, 1.4rem);
-  color: var(--accent);
-  text-shadow: 4px 4px 0 rgba(255, 255, 255, 0.95), 0 0 25px rgba(0, 0, 0, 0.3);
-  line-height: 1.6;
-  margin-bottom: 0.5rem;
-  letter-spacing: 2px;
-}
-
-.login-sub {
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.3em;
-  font-weight: 600;
-}
+.pixel-tag.sm { font-size: 0.5rem; }
 
 .login-form {
   display: flex;
@@ -241,7 +172,6 @@ SCREENS
 }
 
 .login-form input,
-.add-form input,
 .modal input[type="text"],
 .modal textarea,
 .modal select {
@@ -253,40 +183,16 @@ SCREENS
   font-family: var(--font-body);
   font-size: 1rem;
   border-radius: var(--radius);
-  transition: all 0.2s;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
 .login-form input:focus,
-.add-form input:focus,
 .modal input:focus,
 .modal textarea:focus,
 .modal select:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
-}
-
-.login-hint {
-  margin-top: 1.5rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  text-align: center;
-  line-height: 1.6;
-}
-
-.login-graffiti {
-  position: absolute;
-  bottom: 2rem;
-  right: 2rem;
-  font-family: var(--font-graffiti);
-  font-size: 0.7rem;
-  color: rgba(255, 107, 157, 0.3);
-  line-height: 1.8;
-  transform: rotate(-10deg);
-  pointer-events: none;
-  user-select: none;
-  text-transform: uppercase;
-  letter-spacing: 3px;
 }
 
 .error-msg {
@@ -317,7 +223,7 @@ SCREENS
   border: 3px solid transparent;
   border-radius: var(--radius);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out), filter var(--dur-fast) ease;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -325,41 +231,28 @@ SCREENS
 .btn:active { transform: scale(0.96); }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-5) 100%);
   color: #fff;
   border-color: var(--accent);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
 }
 
+/* Solo con ratón: en táctil el hover se queda «pegado» tras el toque */
+@media (hover: hover) and (pointer: fine) {
 .btn-primary:hover {
   background: linear-gradient(135deg, #ff5588 0%, #ff8844 100%);
   box-shadow: 0 6px 25px rgba(0, 0, 0, 0.3);
   transform: translateY(-2px);
 }
-
-.btn-accent {
-  background: #9bff33;
-  color: #1a5c00;
-  border: 3px solid #7ae020;
-  white-space: nowrap;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
-}
-
-.btn-accent:hover {
-  background: #7ae020;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-  transform: translateY(-2px);
 }
 
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.6);
   border: 3px solid var(--border);
   color: var(--text-muted);
   padding: 0.6rem 1rem;
   font-size: 0.85rem;
   border-radius: var(--radius);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 
 .btn-ghost:hover {
@@ -380,53 +273,44 @@ SCREENS
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
 
+/* Solo con ratón: en táctil el hover se queda «pegado» tras el toque */
+@media (hover: hover) and (pointer: fine) {
 .btn-icon:hover {
   border-color: var(--accent-3);
   background: rgba(255, 255, 255, 0.95);
   transform: scale(1.05);
 }
+}
 
 .btn-icon-nav {
-  background: rgba(255, 255, 255, 0.9);
   border: 3px solid var(--border);
   color: var(--text);
   width: 3rem;
   height: 3rem;
   border-radius: 50%;
   cursor: pointer;
-  font-size: 1.5rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
+/* Solo con ratón: en táctil el hover se queda «pegado» tras el toque */
+@media (hover: hover) and (pointer: fine) {
 .btn-icon-nav:hover {
   border-color: var(--accent);
   background: rgba(255, 255, 255, 1);
   transform: scale(1.1);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
 }
-
-.btn-pixel {
-  font-family: var(--font-pixel);
-  font-size: 0.55rem;
-}
-
-.btn-sm {
-  padding: 0.4rem 0.7rem;
-  font-size: 0.8rem;
-  border-radius: 4px;
 }
 
 .btn-danger {
-  color: var(--danger);
   border-color: rgba(255, 68, 68, 0.6);
-  background: rgba(255, 68, 68, 0.15);
 }
 
 .btn-danger:hover {
@@ -434,61 +318,30 @@ SCREENS
   border-color: var(--danger);
 }
 
-.btn-full {
-  width: 100%;
-  margin-bottom: 1.25rem;
-}
-
 /* ═══════════════════════════════════════════════════════════
 DASHBOARD HEADER (AHORA DENTRO DE GEBE-BOT)
 ═══════════════════════════════════════════════════════════ */
 
-.dash-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1.25rem;
-  padding: 1.5rem;
-  border-bottom: 4px solid var(--border);
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  margin-bottom: 1.5rem;
-}
-
-.dash-brand { display: flex; align-items: flex-start; gap: 1rem; }
-
 .dash-title {
-  font-family: var(--font-graffiti);
   font-size: 1.6rem;
-  color: var(--accent-3);
-  text-shadow: 3px 3px 0 rgba(0, 0, 0, 0.9);
-  letter-spacing: 1px;
 }
 
 .dash-user {
-  font-size: 0.85rem;
-  color: var(--text-muted);
   margin-top: 0.25rem;
 }
 
 .dash-user strong {
-  color: var(--accent-2);
   text-shadow: 0 0 12px rgba(0, 0, 0, 0.2);
 }
-
-.dash-actions { display: flex; align-items: center; gap: 0.6rem; }
 
 .sync-pixel {
   font-family: var(--font-pixel);
   font-size: 0.6rem;
   color: var(--text-muted);
-  transition: color 0.2s;
 }
 
 .sync-pixel[data-state="syncing"] {
   color: var(--accent-3);
-  animation: blink 0.6s step-end infinite;
   text-shadow: 0 0 12px rgba(0, 0, 0, 0.2);
 }
 
@@ -502,23 +355,7 @@ DASHBOARD HEADER (AHORA DENTRO DE GEBE-BOT)
   text-shadow: 0 0 12px rgba(0, 0, 0, 0.2);
 }
 
-@keyframes blink {
-  50% { opacity: 0.3; }
-}
-
 /* ─── Stats panel ─── */
-
-.stats-panel {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 249, 240, 0.95) 100%);
-  border: 4px solid var(--border);
-  padding: 1.25rem 1.5rem;
-  border-left: 6px solid var(--accent-3);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-  max-width: 600px;
-  margin: 0 auto;
-  width: 100%;
-}
 
 .section-label,
 .pixel-label {
@@ -558,7 +395,10 @@ DASHBOARD HEADER (AHORA DENTRO DE GEBE-BOT)
 
 .stat-fill {
   height: 100%;
-  transition: width 0.5s ease;
+  width: 100%;
+  /* El nivel se marca deslizando la barra (transform), no cambiando su
+     ancho: el carril tiene overflow:hidden y recorta lo que sobra. */
+  transform: translateX(calc(var(--pct, 100) * 1% - 100%));
   border-radius: 3px;
   box-shadow: 0 0 12px currentColor;
 }
@@ -586,13 +426,7 @@ DASHBOARD HEADER (AHORA DENTRO DE GEBE-BOT)
 }
 
 .connection-status {
-  margin-top: 1rem;
   font-size: 0.8rem;
-  color: var(--text-muted);
-  text-align: center;
-  padding: 0.5rem;
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.6);
 }
 
 .connection-status[data-state="online"] {
@@ -609,23 +443,10 @@ DASHBOARD HEADER (AHORA DENTRO DE GEBE-BOT)
 TABS DE NAVEGACIÓN (5 tabs con colores)
 ═══════════════════════════════════════════════════════════ */
 
-.tab-nav {
-  display: flex;
-  gap: 0;
-  border-bottom: 4px solid var(--border);
-  border-radius: 0;
-  overflow: hidden;
-  flex-wrap: wrap;
-  flex-shrink: 0;
-  background: rgba(255, 245, 230, 0.95);
-  z-index: 100;
-}
-
 .tab {
   flex: 1;
   min-width: 100px;
   padding: 1rem 0.75rem;
-  background: rgba(255, 245, 230, 0.6);
   border: none;
   border-bottom: 4px solid transparent;
   color: var(--text-muted);
@@ -633,7 +454,7 @@ TABS DE NAVEGACIÓN (5 tabs con colores)
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, color var(--dur-fast) ease, filter var(--dur-fast) ease;
   margin-bottom: -4px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -652,69 +473,36 @@ TABS DE NAVEGACIÓN (5 tabs con colores)
 .tab-tasks.active {
   color: #2d5016;
   border-bottom-color: #4CAF50;
-  background: rgba(76, 175, 80, 0.15);
 }
 
 .tab-habits.active {
   color: #5c4500;
   border-bottom-color: #FFC107;
-  background: rgba(255, 193, 7, 0.15);
 }
 
 .tab-reminders.active {
   color: #0d47a1;
   border-bottom-color: #2196F3;
-  background: rgba(33, 150, 243, 0.15);
 }
 
 .tab-calendar.active {
-  color: #b71c1c;
   border-bottom-color: #f44336;
-  background: rgba(244, 67, 54, 0.15);
 }
 
 .tab-gebebot.active {
-  color: #e65100;
   border-bottom-color: #FF9800;
-  background: rgba(255, 152, 0, 0.15);
 }
 
-.tab-panel { display: none; padding-top: 0; }
+.tab-panel { padding-top: 0; }
 .tab-panel.active { display: block; }
 
 /* ═══════════════════════════════════════════════════════════
 PANELES DE STICKERS (OCUPAN TODA LA PANTALLA)
 ═══════════════════════════════════════════════════════════ */
 
-.sticker-board {
-  position: relative;
-  flex: 1;
-  width: 100%;
-  padding: 0;
-  overflow: hidden;
-  border-radius: 0;
-  margin-top: 0;
-  background-color: transparent !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-}
-
 /* Fondos por tab */
-#panel-tasks {
-  background-image: url('../images/bg-tareas.jpg');
-}
-
-#panel-habits {
-  background-image: url('../images/bg-habitos.jpg');
-}
-
-#panel-reminders {
-  background-image: url('../images/bg-recordatorios.jpg');
-}
 
 .calendar-board {
-  background-image: url('../images/bg-calendario.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -726,7 +514,6 @@ PANELES DE STICKERS (OCUPAN TODA LA PANTALLA)
 }
 
 .gebebot-board {
-  background-image: url('../images/bg-gebebot.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -738,14 +525,6 @@ PANELES DE STICKERS (OCUPAN TODA LA PANTALLA)
 }
 
 /* Contenedor de stickers ocupa todo */
-.sticker-container {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  min-height: 100%;
-}
 
 /* ═══════════════════════════════════════════════════════════
 BOTONES DE AGREGAR (SEÑALES DE TRÁFICO)
@@ -799,179 +578,10 @@ BOTONES DE AGREGAR (SEÑALES DE TRÁFICO)
 }
 
 /* Posicionamiento específico para cada botón */
-#btn-add-task {
-  left: 20px !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-}
-
-#btn-add-habit {
-  right: 20px !important;
-  top: 50% !important;
-  transform: translateY(-50%) !important;
-}
-
-#btn-add-reminder {
-  bottom: 20px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-}
 
 /* Efecto hover - se agranda un poco */
-#btn-add-task:hover {
-  transform: translateY(-50%) scale(1.15) !important;
-  filter: brightness(1.2) drop-shadow(0 0 10px rgba(76, 175, 80, 0.6)) !important;
-}
-
-#btn-add-habit:hover {
-  transform: translateY(-50%) scale(1.15) !important;
-  filter: brightness(1.2) drop-shadow(0 0 10px rgba(255, 193, 7, 0.6)) !important;
-}
-
-#btn-add-reminder:hover {
-  transform: translateX(-50%) scale(1.15) !important;
-  filter: brightness(1.2) drop-shadow(0 0 10px rgba(33, 150, 243, 0.6)) !important;
-}
 
 /* Efecto al hacer click */
-#btn-add-task:active,
-#btn-add-habit:active,
-#btn-add-reminder:active {
-  transform: translateY(-50%) scale(0.95) !important;
-}
-
-#btn-add-reminder:active {
-  transform: translateX(-50%) scale(0.95) !important;
-}
-
-/* ═══════════════════════════════════════════════════════════
-LISTAS Y CARDS (LEGACY - por si acaso)
-═══════════════════════════════════════════════════════════ */
-
-.add-form {
-  display: flex;
-  gap: 0.6rem;
-  margin-bottom: 1.25rem;
-}
-
-.item-list {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.item-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.85rem;
-  padding: 1.1rem 1.25rem;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 249, 240, 0.95) 100%);
-  border: 4px solid var(--border);
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-  transition: all 0.2s;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
-  position: relative;
-  overflow: hidden;
-}
-
-.item-card::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 6px;
-  background: var(--accent);
-}
-
-.item-card:hover {
-  border-color: var(--accent);
-  transform: translateX(4px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-}
-
-.item-checkbox {
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 3px solid var(--border);
-  border-radius: 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: all 0.2s;
-  background: rgba(255, 255, 255, 0.9);
-}
-
-.item-checkbox.checked {
-  background: var(--accent-2);
-  border-color: var(--accent-2);
-  box-shadow: 0 0 12px rgba(0, 0, 0, 0.2);
-}
-
-.item-checkbox.checked::after {
-  content: "✓";
-  color: #1a5c00;
-  font-weight: bold;
-  font-size: 1rem;
-}
-
-.item-content { flex: 1; min-width: 0; }
-
-.item-title {
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--text);
-  margin-bottom: 0.5rem;
-  word-break: break-word;
-}
-
-.item-title.completed {
-  text-decoration: line-through;
-  color: var(--text-muted);
-  opacity: 0.6;
-}
-
-.item-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.item-category {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: white;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
-}
-
-.item-category.personal { background: var(--cat-personal); }
-.item-category.trabajo { background: var(--cat-trabajo); }
-.item-category.escuela { background: var(--cat-escuela); color: #2c3e50; }
-.item-category.salud { background: var(--cat-salud); }
-.item-category.otro { background: var(--cat-otro); }
-
-.empty-state {
-  text-align: center;
-  padding: 3rem 1.5rem;
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  border: 4px dashed var(--border);
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.6);
-}
 
 /* ═══════════════════════════════════════════════════════════
 CALENDARIO DINÁMICO CON CAPS DE SPRAY
@@ -979,12 +589,9 @@ CALENDARIO DINÁMICO CON CAPS DE SPRAY
 
 #panel-calendar {
   background: transparent;
-  padding: 1rem;
 }
 
 .calendar-header {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
   margin-bottom: 1.5rem;
 }
@@ -1021,11 +628,14 @@ CALENDARIO DINÁMICO CON CAPS DE SPRAY
   letter-spacing: 4px;
   line-height: 1;
   transform: rotate(-2deg);
-  transition: all 0.3s;
+  transition: transform var(--dur-fast) var(--ease-out);
 }
 
+/* Solo con ratón: en táctil el hover se queda «pegado» tras el toque */
+@media (hover: hover) and (pointer: fine) {
 .cal-title:hover {
   transform: rotate(0deg) scale(1.05);
+}
 }
 
 .cal-title[data-month="0"] { color: #e74c3c; }
@@ -1064,20 +674,11 @@ CALENDARIO DINÁMICO CON CAPS DE SPRAY
 .cal-grid-days {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 0;
 }
 
 .cal-day {
-  aspect-ratio: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
   gap: 2px;
-  cursor: pointer;
   font-size: 1rem;
-  font-weight: 600;
-  transition: all 0.2s;
   padding: 0.35rem;
   position: relative;
   border-right: 1px solid #000000;
@@ -1087,29 +688,28 @@ CALENDARIO DINÁMICO CON CAPS DE SPRAY
 .cal-day:nth-child(7n) { border-right: none; }
 .cal-day:nth-last-child(-n+7) { border-bottom: none; }
 
+/* Solo con ratón: en táctil el hover se queda «pegado» tras el toque */
+@media (hover: hover) and (pointer: fine) {
 .cal-day:hover:not(.empty):not(.future) {
   background: rgba(255, 107, 157, 0.1);
   transform: scale(1.05);
   z-index: 10;
 }
+}
 
 .cal-day.empty {
-  background: transparent;
   cursor: default;
 }
 
 .cal-day.today {
-  background: rgba(51, 204, 255, 0.15);
   font-weight: 700;
 }
 
 .cal-day.selected {
-  background: rgba(255, 107, 157, 0.2);
   font-weight: 700;
 }
 
 .cal-day.future {
-  opacity: 0.3;
   cursor: default;
 }
 
@@ -1215,9 +815,6 @@ CALENDARIO DINÁMICO CON CAPS DE SPRAY
   font-size: 0.4rem;
 }
 
-.cal-detail li.task-item::before { color: #9bff33; }
-.cal-detail li.habit-item::before { color: #ffcc00; }
-
 .cal-detail-hint {
   color: var(--text-muted);
   font-size: 0.9rem;
@@ -1231,37 +828,21 @@ MODAL
 
 .modal {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%) rotate(-1.5deg);
+  /* Centrado nativo del <dialog>: inset 0 + margin auto + alto al contenido.
+     (Con top/left 50% el modal quedaba corrido abajo a la derecha.) */
+  inset: 0;
+  margin: auto;
+  height: fit-content;
   max-width: 90vw;
   width: 500px;
-  max-height: 90vh;
   overflow-y: auto;
-  border: 4px solid var(--border);
   border-top: 6px solid var(--accent);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 249, 240, 0.98) 100%);
   color: var(--text);
-  padding: 2rem;
-  border-radius: var(--radius-lg);
-  box-shadow: 
-    0 20px 60px rgba(0, 0, 0, 0.3),
-    0 0 40px rgba(0, 0, 0, 0.15);
   z-index: 1000;
 }
 
 .modal-large {
   width: 550px;
-}
-
-.modal:hover {
-  transform: translate(-50%, -50%) rotate(-0.5deg);
-  transition: transform 0.3s ease;
-}
-
-.modal::backdrop {
-  background: rgba(0, 0, 0, 0.7);
-  backdrop-filter: blur(4px);
 }
 
 .modal form {
@@ -1300,7 +881,7 @@ MODAL
   font-family: var(--font-body);
   font-size: 0.95rem;
   border-radius: var(--radius);
-  transition: all 0.2s;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, transform var(--dur-press) var(--ease-out);
 }
 
 .modal input:focus,
@@ -1317,9 +898,7 @@ MODAL
 }
 
 .form-row {
-  display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
 }
 
 .form-group {
@@ -1327,40 +906,10 @@ MODAL
   flex-direction: column;
 }
 
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 3px solid var(--border);
-}
-
 /* ═══ Modal Header Tag ═══ */
 
 .modal-header-tag {
   position: relative;
-  padding: 2rem 2rem 1.5rem;
-  margin: -2rem -2rem 1.5rem -2rem;
-  text-align: center;
-  border-radius: 8px 8px 0 0;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  box-shadow: 
-    0 4px 12px rgba(0, 0, 0, 0.15),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.1);
-}
-
-.modal-header-tag.task {
-  background: linear-gradient(135deg, #7cb342 0%, #689f38 50%, #558b2f 100%);
-}
-
-.modal-header-tag.habit {
-  background: linear-gradient(135deg, #f9a825 0%, #fbc02d 50%, #f57f17 100%);
-}
-
-.modal-header-tag.reminder {
-  background: linear-gradient(135deg, #1976d2 0%, #2196f3 50%, #1565c0 100%);
 }
 
 .modal-header-tag::before {
@@ -1434,7 +983,7 @@ MODAL
   padding: 1.2rem;
   border: 3px dashed var(--border);
   background: rgba(255, 255, 255, 0.95);
-  transition: all 0.3s ease;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
   font-weight: 600;
   border-radius: var(--radius);
 }
@@ -1469,7 +1018,6 @@ GRAFFITI FOOTER
   pointer-events: none;
   z-index: 100;
   opacity: 0.9;
-  transition: all 0.3s ease;
 }
 
 @media (orientation: portrait) {
@@ -1490,74 +1038,6 @@ GRAFFITI FOOTER
 }
 
 /* ═══════════════════════════════════════════════════════════
-ANIMACIONES
-═══════════════════════════════════════════════════════════ */
-
-@keyframes spray {
-  0% { transform: scale(0) rotate(0deg); opacity: 0; }
-  50% { opacity: 0.8; }
-  100% { transform: scale(1) rotate(360deg); opacity: 1; }
-}
-
-@keyframes drip {
-  0% { transform: translateY(0); opacity: 1; }
-  100% { transform: translateY(20px); opacity: 0; }
-}
-
-@keyframes stickerSlap {
-  0% {
-    opacity: 0;
-    transform: scale(0) rotate(-45deg) translateY(-100px);
-  }
-  30% {
-    opacity: 1;
-    transform: scale(1.2) rotate(5deg) translateY(0);
-  }
-  50% {
-    transform: scale(0.95) rotate(-2deg);
-  }
-  70% {
-    transform: scale(1.05) rotate(1deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(-1.5deg);
-  }
-}
-
-@keyframes stickerShine {
-  0% {
-    transform: translateX(-100%) rotate(45deg);
-  }
-  100% {
-    transform: translateX(100%) rotate(45deg);
-  }
-}
-
-.item-card.new-item {
-  animation: stickerSlap 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  position: relative;
-  overflow: hidden;
-}
-
-.item-card.new-item::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.4) 50%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  animation: stickerShine 0.6s ease-out;
-  pointer-events: none;
-}
-
-/* ═══════════════════════════════════════════════════════════
 RESPONSIVE
 ═══════════════════════════════════════════════════════════ */
 
@@ -1567,12 +1047,10 @@ RESPONSIVE
     gap: 1.5rem;
   }
   
-  .stats-panel,
   .tab-panel {
     border-radius: var(--radius-lg);
   }
-  
-  .add-form input { flex: 1; }
+
 }
 
 @media (max-width: 768px) {
@@ -1585,17 +1063,7 @@ RESPONSIVE
     padding: 0.75rem 0.4rem;
     min-width: 80px;
   }
-  
-  #btn-add-task img,
-  #btn-add-habit img,
-  #btn-add-reminder img {
-    width: 90px !important;
-    height: 90px !important;
-  }
-  
-  #btn-add-task { left: 10px !important; }
-  #btn-add-habit { right: 10px !important; }
-  #btn-add-reminder { bottom: 10px !important; }
+
 }
 
 @media (max-width: 480px) {
@@ -1712,13 +1180,7 @@ RESPONSIVE
   .modal-actions button {
     width: 100%;
   }
-  
-  .dash-header {
-    flex-direction: column;
-    gap: 0.75rem;
-    padding-bottom: 0.75rem;
-  }
-  
+
   .dash-title {
     font-size: 1.2rem;
   }
@@ -1726,11 +1188,7 @@ RESPONSIVE
   .dash-user {
     font-size: 0.75rem;
   }
-  
-  .stats-panel {
-    padding: 0.75rem;
-  }
-  
+
   .stat-row {
     grid-template-columns: 4rem 1fr 2.5rem;
     gap: 0.5rem;
@@ -1743,25 +1201,7 @@ RESPONSIVE
   .stat-val {
     font-size: 0.4rem;
   }
-  
-  .item-card {
-    padding: 0.75rem;
-  }
-  
-  .item-title {
-    font-size: 0.9rem;
-  }
-  
-  .item-meta {
-    font-size: 0.7rem;
-    flex-direction: column;
-    gap: 0.3rem;
-  }
-  
-  .item-category {
-    font-size: 0.65rem;
-    padding: 0.2rem 0.5rem;
-  }
+
 }
 
 @media (max-width: 360px) {
@@ -1890,132 +1330,29 @@ VISTA DE BLOQUES DE HORA (Google Calendar style)
   font-size: 0.8rem;
   color: var(--text-muted);
 }
-/* ═══════════════════════════════════════════════════════════
-   NUEVA FUNCIONALIDAD (AGREGADO AL FINAL - NO BORRAR NADA ARRIBA)
-   ═══════════════════════════════════════════════════════════ */
-
 /* ═══ PANELES A PANTALLA COMPLETA ═══ */
 #screen-dashboard {
-  display: none;
-  max-width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  gap: 0 !important;
-  position: relative;
-  z-index: 2;
   height: 100vh !important;
-  height: 100dvh !important;
-  overflow: hidden !important;
-}
-
-#screen-dashboard.active {
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-/* ═══ PANELES DE STICKERS CON FONDOS ═══ */
-.sticker-board {
-  position: relative !important;
-  flex: 1 !important;
-  width: 100% !important;
-  padding: 0 !important;
-  overflow: hidden !important;
-  border-radius: 0 !important;
-  margin-top: 0 !important;
-  background-color: transparent !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-}
-
-#panel-tasks {
-  background-image: url('../images/bg-tareas.jpg') !important;
-}
-
-#panel-habits {
-  background-image: url('../images/bg-habitos.jpg') !important;
-}
-
-#panel-reminders {
-  background-image: url('../images/bg-recordatorios.jpg') !important;
-}
-
-#panel-calendar {
-  background-image: url('../images/bg-calendario.jpg') !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-  padding: 2rem !important;
-  border-radius: 0 !important;
-  margin-top: 0 !important;
-  flex: 1 !important;
-  overflow-y: auto !important;
-}
-
-#panel-gebebot {
-  background-image: url('../images/bg-gebebot.jpg') !important;
-  background-size: cover !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-  padding: 2rem !important;
-  border-radius: 0 !important;
-  margin-top: 0 !important;
-  flex: 1 !important;
-  overflow-y: auto !important;
-}
-
-/* ═══ CONTENEDOR DE STICKERS ═══ */
-.sticker-container {
-  position: absolute !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 100% !important;
 }
 
 /* ═══ STICKERS ARRASTRABLES ═══ */
-.sticker {
-  position: absolute;
-  width: 280px;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 
-    0 8px 24px rgba(0, 0, 0, 0.2),
-    0 0 0 1px rgba(0, 0, 0, 0.05);
-  cursor: move;
-  user-select: none;
-  touch-action: none;
-  overflow: hidden;
-  transition: box-shadow 0.25s ease;
-}
 
 .sticker:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 
-    0 20px 40px rgba(0, 0, 0, 0.35),
-    0 0 0 2px rgba(0, 0, 0, 0.1);
   z-index: 100;
 }
 
+/* Toque: el sticker se despega un poco de la pared antes de abrir el modal.
+   Anima `transform`, que physics.js ya no usa (posiciona con translate/rotate),
+   así que se suma a la posición en vez de hacerla saltar. */
 .sticker.clicked {
-  animation: stickerShake 0.4s ease-in-out;
+  animation: stickerTap 240ms var(--ease-out);
 }
 
-@keyframes stickerShake {
-  0%, 100% { transform: translateY(-8px) scale(1.02) rotate(var(--rest-rot, 0deg)); }
-  20% { transform: translateY(-8px) scale(1.02) rotate(calc(var(--rest-rot, 0deg) - 3deg)); }
-  40% { transform: translateY(-8px) scale(1.02) rotate(calc(var(--rest-rot, 0deg) + 3deg)); }
-  60% { transform: translateY(-8px) scale(1.02) rotate(calc(var(--rest-rot, 0deg) - 2deg)); }
-  80% { transform: translateY(-8px) scale(1.02) rotate(calc(var(--rest-rot, 0deg) + 2deg)); }
+@keyframes stickerTap {
+  40% { transform: translateY(-6px) rotate(-1.5deg) scale(1.03); }
 }
 
 .sticker.dragging {
-  cursor: grabbing;
-  box-shadow: 
-    0 25px 50px rgba(0, 0, 0, 0.4),
-    0 0 0 2px rgba(0, 0, 0, 0.15);
-  z-index: 1000;
   transition: none;
 }
 
@@ -2077,58 +1414,6 @@ VISTA DE BLOQUES DE HORA (Google Calendar style)
   position: relative;
 }
 
-.sticker-fold-tl::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 30px 30px 0 0;
-  border-color: rgba(0, 0, 0, 0.15) transparent transparent transparent;
-  z-index: 10;
-}
-
-.sticker-fold-tr::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 0 30px 30px 0;
-  border-color: transparent rgba(0, 0, 0, 0.15) transparent transparent;
-  z-index: 10;
-}
-
-.sticker-fold-bl::before {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 0 0 30px 30px;
-  border-color: transparent transparent rgba(0, 0, 0, 0.15) transparent;
-  z-index: 10;
-}
-
-.sticker-fold-br::before {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  border-width: 30px 0 0 30px;
-  border-color: transparent transparent transparent rgba(0, 0, 0, 0.15);
-  z-index: 10;
-}
-
 .sticker-wrinkles-1 {
   background-image: 
     linear-gradient(45deg, transparent 48%, rgba(0,0,0,0.03) 50%, transparent 52%),
@@ -2148,33 +1433,6 @@ VISTA DE BLOQUES DE HORA (Google Calendar style)
 }
 
 /* ═══ BOTONES DE SEÑAL DE TRÁFICO (SOLO IMAGEN, SIN CUADROS) ═══ */
-#btn-add-task,
-#btn-add-habit,
-#btn-add-reminder {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: none !important;
-  box-shadow: none !important;
-  outline: none !important;
-  text-shadow: none !important;
-  color: transparent !important;
-  font-size: 0 !important;
-  line-height: 0 !important;
-  width: auto !important;
-  height: auto !important;
-  min-width: 0 !important;
-  min-height: 0 !important;
-  max-width: none !important;
-  max-height: none !important;
-  padding: 0 !important;
-  margin: 0 !important;
-  display: block !important;
-  cursor: pointer !important;
-  position: fixed !important;
-  z-index: 9999 !important;
-  transition: transform 0.2s ease, filter 0.2s ease !important;
-}
 
 #btn-add-task img,
 #btn-add-habit img,
@@ -2208,19 +1466,28 @@ VISTA DE BLOQUES DE HORA (Google Calendar style)
   transform: translateX(-50%) !important;
 }
 
+/* Solo con ratón: en táctil el hover se queda «pegado» tras el toque */
+@media (hover: hover) and (pointer: fine) {
 #btn-add-task:hover {
   transform: translateY(-50%) scale(1.15) !important;
   filter: brightness(1.2) drop-shadow(0 0 10px rgba(76, 175, 80, 0.6)) !important;
 }
+}
 
+/* Solo con ratón: en táctil el hover se queda «pegado» tras el toque */
+@media (hover: hover) and (pointer: fine) {
 #btn-add-habit:hover {
   transform: translateY(-50%) scale(1.15) !important;
   filter: brightness(1.2) drop-shadow(0 0 10px rgba(255, 193, 7, 0.6)) !important;
 }
+}
 
+/* Solo con ratón: en táctil el hover se queda «pegado» tras el toque */
+@media (hover: hover) and (pointer: fine) {
 #btn-add-reminder:hover {
   transform: translateX(-50%) scale(1.15) !important;
   filter: brightness(1.2) drop-shadow(0 0 10px rgba(33, 150, 243, 0.6)) !important;
+}
 }
 
 #btn-add-task:active,
@@ -2263,10 +1530,6 @@ VISTA DE BLOQUES DE HORA (Google Calendar style)
     height: 70px !important;
   }
 }
-/* ═══════════════════════════════════════════════════════════
-NUEVA FUNCIONALIDAD (AGREGADO AL FINAL - NO BORRAR NADA ARRIBA)
-═══════════════════════════════════════════════════════════ */
-
 /* ═══ PANELES A PANTALLA COMPLETA ═══ */
 #screen-dashboard {
   display: none;
@@ -2301,20 +1564,17 @@ NUEVA FUNCIONALIDAD (AGREGADO AL FINAL - NO BORRAR NADA ARRIBA)
   background-repeat: no-repeat !important;
 }
 
-#panel-tasks {
-  background-image: url('../images/bg-tareas.jpg') !important;
-}
-
-#panel-habits {
-  background-image: url('../images/bg-habitos.jpg') !important;
-}
-
-#panel-reminders {
-  background-image: url('../images/bg-recordatorios.jpg') !important;
-}
+/* Fondos de cada pestaña (WebP, 2560×1440).
+   Carga diferida: al abrir solo se descarga el del panel visible (.active);
+   el resto cuando la página terminó de cargar y el navegador está libre
+   (app.js añade .bg-ready a #screen-dashboard). */
+#panel-tasks.active,     .bg-ready #panel-tasks     { background-image: url('../images/bg-tareas.webp') !important; }
+#panel-habits.active,    .bg-ready #panel-habits    { background-image: url('../images/bg-habitos.webp') !important; }
+#panel-reminders.active, .bg-ready #panel-reminders { background-image: url('../images/bg-recordatorios.webp') !important; }
+#panel-calendar.active,  .bg-ready #panel-calendar  { background-image: url('../images/bg-calendario.webp') !important; }
+#panel-gebebot.active,   .bg-ready #panel-gebebot   { background-image: url('../images/bg-gebebot.webp') !important; }
 
 #panel-calendar {
-  background-image: url('../images/bg-calendario.jpg') !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
@@ -2322,11 +1582,9 @@ NUEVA FUNCIONALIDAD (AGREGADO AL FINAL - NO BORRAR NADA ARRIBA)
   border-radius: 0 !important;
   margin-top: 0 !important;
   flex: 1 !important;
-  overflow-y: auto !important;
 }
 
 #panel-gebebot {
-  background-image: url('../images/bg-gebebot.jpg') !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
@@ -2334,7 +1592,6 @@ NUEVA FUNCIONALIDAD (AGREGADO AL FINAL - NO BORRAR NADA ARRIBA)
   border-radius: 0 !important;
   margin-top: 0 !important;
   flex: 1 !important;
-  overflow-y: auto !important;
 }
 
 /* ═══ CONTENEDOR DE STICKERS ═══ */
@@ -2360,7 +1617,6 @@ NUEVA FUNCIONALIDAD (AGREGADO AL FINAL - NO BORRAR NADA ARRIBA)
   user-select: none;
   touch-action: none;
   overflow: hidden;
-  transition: box-shadow 0.25s ease;
 }
 
 /* (Aquí irían el resto de estilos de stickers, pero solo necesitas pegar hasta aquí) */
@@ -2389,7 +1645,6 @@ NUEVA FUNCIONALIDAD (AGREGADO AL FINAL - NO BORRAR NADA ARRIBA)
   margin: 0 !important;
   display: block !important;
   cursor: pointer !important;
-  position: fixed !important;
   z-index: 9999 !important;
   transition: transform 0.2s ease, filter 0.2s ease !important;
 }
@@ -2422,8 +1677,6 @@ body:has(#screen-dashboard.active) {
   top: 14px;
   width: 46px;
   height: 46px;
-  border-radius: 50%;
-  border: none;
   background: rgba(255, 255, 255, 0.35);
   color: rgba(255, 255, 255, 0.95);
   font-size: 1.6rem;
@@ -2435,7 +1688,6 @@ body:has(#screen-dashboard.active) {
   z-index: 600;
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
   transition: background-color 0.2s ease, transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -2489,7 +1741,7 @@ body:has(#screen-dashboard.active) {
   padding: 0;
   background: rgba(255, 255, 255, 0.7);
   cursor: pointer;
-  transition: all 0.25s ease;
+  transition: background-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 
 .tab-dot.active {
@@ -2526,24 +1778,26 @@ body:has(#screen-dashboard.active) {
   margin: 0 !important;
   display: flex !important;
   flex-direction: column !important;
-  opacity: 0;
   pointer-events: none;
-  transform: translateX(0%);
-  transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.3s ease;
   z-index: 1;
+  /* Un solo destino a la vez (data-pos). Al cambiarlo a mitad de camino
+     la transición retoma desde la posición actual: no hay cortes. */
+  transition: transform var(--dur-panel) var(--ease-panel);
 }
 
-.tab-panel.active {
-  opacity: 1;
-  pointer-events: auto;
-  transform: translateX(0%);
-  z-index: 2;
-}
+.tab-panel[data-pos="center"] { transform: translateX(0);     z-index: 3; pointer-events: auto; }
+.tab-panel[data-pos="left"]   { transform: translateX(-100%); z-index: 2; }
+.tab-panel[data-pos="right"]  { transform: translateX(100%);  z-index: 2; }
+.tab-panel[data-pos="parked"] { transform: translateX(100%);  visibility: hidden; }
+.tab-panel.no-transition      { transition: none !important; }
 
-.tab-panel.slide-in-right { opacity: 1; transform: translateX(100%); z-index: 2; }
-.tab-panel.slide-in-left  { opacity: 1; transform: translateX(-100%); z-index: 2; }
-.tab-panel.slide-out-left  { opacity: 1; transform: translateX(-100%); z-index: 2; }
-.tab-panel.slide-out-right { opacity: 1; transform: translateX(100%); z-index: 2; }
+@media (prefers-reduced-motion: reduce) {
+  /* Sin desplazamiento: el panel nuevo aparece fundiéndose encima */
+  .tab-panel { transition: opacity 160ms ease; transform: none !important; }
+  .tab-panel[data-pos="left"],
+  .tab-panel[data-pos="right"]  { opacity: 0; }
+  .tab-panel[data-pos="center"] { opacity: 1; }
+}
 
 /* Los botones flotantes deben ser hijos posicionados respecto a su propio
    panel (que ahora tiene transform), no al viewport, o el slide los rompe */
@@ -2551,15 +1805,6 @@ body:has(#screen-dashboard.active) {
 #btn-add-habit,
 #btn-add-reminder {
   position: absolute !important;
-}
-
-/* ═══════════════════════════════════════════════════════════
-   FÍSICA DE STICKERS AL CAMBIAR DE PESTAÑA
-   (el JS aplica un transform temporal; esta transición ya
-   existente en .sticker es la que produce el rebote al soltar)
-   ═══════════════════════════════════════════════════════════ */
-.sticker {
-  will-change: transform;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -2599,10 +1844,43 @@ body:has(#screen-dashboard.active) {
    se ancla por su centro. physics.js escribe left/top/transform.
    ═══════════════════════════════════════════════════════════ */
 .sticker {
+  left: 0;
+  top: 0;
   transform-origin: center center;
-  will-change: transform, left, top;
-  /* La transición de transform pelearía con la física frame a frame */
+  /* physics.js escribe las propiedades sueltas `translate` y `rotate`.
+     `transform`, `scale` y `opacity` quedan para las animaciones de abajo. */
+  will-change: translate, rotate;
   transition: box-shadow 0.25s ease !important;
+}
+
+/* ── Sticker nuevo: se estampa contra la pared ──
+   Llega un poco más grande (más cerca de ti), se aplasta y se asienta.
+   Comunica "esto se acaba de pegar aquí". */
+.sticker.sticker-enter {
+  animation: stickerSlap 340ms var(--ease-out) var(--enter-delay, 0ms) both;
+}
+@keyframes stickerSlap {
+  0%   { opacity: 0; transform: scale(1.18) rotate(-3deg); }
+  60%  { opacity: 1; transform: scale(0.97); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ── Completar: cae el sello HECHO y el sticker acusa el golpe ── */
+.sticker.sticker-just-done {
+  animation: stickerThump 420ms var(--ease-out) 120ms both;
+}
+@keyframes stickerThump {
+  0%   { opacity: 1; transform: none; }
+  55%  { opacity: 1; transform: none; }
+  70%  { transform: scale(0.95); }
+  100% { opacity: 0.62; transform: none; }
+}
+.sticker.sticker-just-done::after {
+  animation: stampIn 260ms var(--ease-out) 120ms both;
+}
+@keyframes stampIn {
+  0%   { opacity: 0; transform: translate(-50%, -50%) rotate(-30deg) scale(1.9); }
+  100% { opacity: 1; transform: translate(-50%, -50%) rotate(-18deg) scale(1); }
 }
 
 .sticker.dragging {
@@ -2661,14 +1939,6 @@ body:has(#screen-dashboard.active) {
    calendar.js ahora siempre genera 42 celdas (6 semanas), así que
    fijamos las 6 filas para que el recuadro mida igual todos los meses.
    ═══════════════════════════════════════════════════════════ */
-.cal-grid-days {
-  grid-template-rows: repeat(6, 1fr) !important;
-}
-
-.cal-day {
-  aspect-ratio: 1 / 1;
-  min-height: 0 !important;
-}
 
 .cal-day.empty {
   background: transparent !important;
@@ -2680,40 +1950,18 @@ body:has(#screen-dashboard.active) {
 /* ═══════════════════════════════════════════════════════════
    ESTADÍSTICAS DEL GEBE-BOT — ESTILO GRAFFITI CALLEJERO
    ═══════════════════════════════════════════════════════════ */
-.gebebot-panel,
-#panel-gebebot .stats-wrapper {
-  background: rgba(18, 16, 22, 0.86);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  border: 3px solid #111;
-  border-radius: 6px;
-  padding: 1.5rem 1.25rem;
-  box-shadow:
-    0 0 0 3px rgba(255, 255, 255, 0.08),
-    0 14px 34px rgba(0, 0, 0, 0.5);
-  max-width: 620px;
-  margin: 0 auto;
-}
 
 /* Título "ESTADO REMOTO" con spray */
 #panel-gebebot h2,
-#panel-gebebot h3,
-.remote-title {
+#panel-gebebot h3 {
   font-family: var(--font-display, 'Permanent Marker', cursive);
-  color: #ffd400 !important;
   text-transform: uppercase;
   letter-spacing: 2px;
-  transform: rotate(-1.5deg);
-  text-shadow:
-    2px 2px 0 #000,
-   -1px -1px 0 #000,
-    0 0 12px rgba(255, 212, 0, 0.55);
   margin-bottom: 1.25rem;
 }
 
 /* Cada fila de stat */
-.stat-row,
-.gebebot-stat {
+.stat-row {
   display: grid;
   grid-template-columns: 7.5rem 1fr 3rem;
   align-items: center;
@@ -2721,51 +1969,22 @@ body:has(#screen-dashboard.active) {
   margin-bottom: 1rem;
 }
 
-.stat-label,
-.gebebot-stat > span:first-child {
-  font-family: var(--font-display, 'Permanent Marker', cursive);
-  font-size: 0.95rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #fff;
-  text-shadow: 2px 2px 0 #000, 0 0 6px rgba(0,0,0,0.9);
-  transform: rotate(-1deg);
-  white-space: nowrap;
-}
-
 /* Carril de la barra: cinta de obra / pared rayada */
-.stat-track,
-.gebebot-stat .bar-track {
+.stat-track {
   position: relative;
-  height: 22px;
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      rgba(255,255,255,0.05) 0 6px,
-      rgba(0,0,0,0.25) 6px 12px
-    ),
-    #0d0d10;
-  border: 3px solid #000;
-  border-radius: 3px;
-  box-shadow: inset 0 3px 8px rgba(0,0,0,0.8);
   overflow: hidden;
 }
 
 /* Relleno: chorro de spray con brillo arriba */
-.stat-fill,
-.gebebot-stat .bar-fill {
+.stat-fill {
   position: relative;
   height: 100%;
   border-radius: 2px;
-  transition: width 0.45s cubic-bezier(0.34, 1.3, 0.64, 1);
-  box-shadow:
-    inset 0 2px 0 rgba(255,255,255,0.45),
-    0 0 12px currentColor;
+  transition: transform 450ms var(--ease-out);
 }
 
 /* Salpicaduras del spray en la punta de la barra */
-.stat-fill::after,
-.gebebot-stat .bar-fill::after {
+.stat-fill::after {
   content: "";
   position: absolute;
   right: -3px;
@@ -2778,20 +1997,8 @@ body:has(#screen-dashboard.active) {
 }
 
 /* Colores tipo lata de spray */
-.stat-hambre    .stat-fill, .gebebot-stat.hambre    .bar-fill { background: linear-gradient(180deg, #ffb23d, #f97316); color: #f97316; }
-.stat-felicidad .stat-fill, .gebebot-stat.felicidad .bar-fill { background: linear-gradient(180deg, #ff7bc0, #ec4899); color: #ec4899; }
-.stat-salud     .stat-fill, .gebebot-stat.salud     .bar-fill { background: linear-gradient(180deg, #6ee76e, #22c55e); color: #22c55e; }
 
 /* Número: etiqueta de tag */
-.stat-value,
-.gebebot-stat > span:last-child {
-  font-family: var(--font-display, 'Permanent Marker', cursive);
-  font-size: 1.1rem;
-  color: #9bff33;
-  text-align: right;
-  text-shadow: 2px 2px 0 #000;
-  transform: rotate(1.5deg);
-}
 
 /* Estado de conexión: cinta de precaución */
 .connection-status {
@@ -2825,13 +2032,11 @@ body:has(#screen-dashboard.active) {
 }
 
 @media (max-width: 480px) {
-  .stat-row,
-  .gebebot-stat {
+  .stat-row {
     grid-template-columns: 5.5rem 1fr 2.5rem;
     gap: 0.5rem;
   }
-  .stat-label,
-  .gebebot-stat > span:first-child { font-size: 0.8rem; }
+  
 }
 
 /* ╔═══════════════════════════════════════════════════════════╗
@@ -2913,71 +2118,8 @@ body:has(#screen-dashboard.active) {
   opacity: 0.55;
 }
 
-.sticker-wrinkles-1::before {
-  background-image:
-    linear-gradient(102deg, transparent 27%, rgba(255,255,255,0.55) 29.4%, rgba(0,0,0,0.22) 31.2%, transparent 34%),
-    linear-gradient(78deg,  transparent 62%, rgba(255,255,255,0.38) 64.2%, rgba(0,0,0,0.16) 66%,   transparent 69%),
-    linear-gradient(168deg, transparent 44%, rgba(255,255,255,0.30) 46.5%, rgba(0,0,0,0.12) 48%,   transparent 51%);
-  filter: blur(0.6px);
-}
-
-.sticker-wrinkles-2::before {
-  background-image:
-    linear-gradient(65deg,  transparent 18%, rgba(255,255,255,0.50) 20.5%, rgba(0,0,0,0.20) 22.4%, transparent 25%),
-    linear-gradient(-52deg, transparent 51%, rgba(255,255,255,0.42) 53.5%, rgba(0,0,0,0.18) 55.2%, transparent 58%),
-    linear-gradient(140deg, transparent 74%, rgba(255,255,255,0.28) 76%,   rgba(0,0,0,0.11) 77.6%, transparent 80%);
-  filter: blur(0.7px);
-}
-
-.sticker-wrinkles-3::before {
-  background-image:
-    linear-gradient(-70deg, transparent 33%, rgba(255,255,255,0.48) 35.4%, rgba(0,0,0,0.19) 37%, transparent 40%),
-    linear-gradient(112deg, transparent 57%, rgba(255,255,255,0.36) 59.4%, rgba(0,0,0,0.15) 61%, transparent 64%),
-    linear-gradient(22deg,  transparent 12%, rgba(255,255,255,0.26) 14%,   rgba(0,0,0,0.10) 15.6%, transparent 18%);
-  filter: blur(0.65px);
-}
-
 /* Dobleces de esquina: papel levantado real (luz arriba, sombra proyectada),
    no un triángulo gris plano */
-.sticker-fold-tl::before,
-.sticker-fold-tr::before,
-.sticker-fold-bl::before,
-.sticker-fold-br::before {
-  content: "";
-  position: absolute;
-  width: 34px;
-  height: 34px;
-  z-index: 12;
-  border: none !important;
-  pointer-events: none;
-  background: linear-gradient(135deg, #ffffff 0%, #f0ece4 45%, #d6cfc2 100%);
-  box-shadow: -2px 2px 6px rgba(0,0,0,0.28);
-}
-
-.sticker-fold-tl::before {
-  top: 0; left: 0;
-  clip-path: polygon(0 0, 100% 0, 0 100%);
-  background: linear-gradient(135deg, #fff 0%, #efeae1 55%, #cfc7b9 100%);
-  box-shadow: 3px 3px 7px rgba(0,0,0,0.25);
-}
-.sticker-fold-tr::before {
-  top: 0; right: 0;
-  clip-path: polygon(100% 0, 100% 100%, 0 0);
-  background: linear-gradient(225deg, #fff 0%, #efeae1 55%, #cfc7b9 100%);
-  box-shadow: -3px 3px 7px rgba(0,0,0,0.25);
-}
-.sticker-fold-bl::before {
-  bottom: 0; left: 0;
-  clip-path: polygon(0 0, 0 100%, 100% 100%);
-  background: linear-gradient(45deg, #fff 0%, #efeae1 55%, #cfc7b9 100%);
-  box-shadow: 3px -3px 7px rgba(0,0,0,0.25);
-}
-.sticker-fold-br::before {
-  bottom: 0; right: 0;
-  clip-path: polygon(100% 0, 100% 100%, 0 100%);
-  background: linear-gradient(315deg, #fff 0%, #efeae1 55%, #cfc7b9 100%);
-  box-shadow: -3px -3px 7px rgba(0,0,0,0.25);
-}
 
 /* ╔═══════════════════════════════════════════════════════════╗
    ║  REDISEÑO · SPLATOON / URBANO CAÓTICO                      ║
@@ -3029,6 +2171,8 @@ body:has(#screen-dashboard.active) {
   transform: skewX(7deg);
 }
 
+/* Solo con ratón: en táctil el hover se queda «pegado» tras el toque */
+@media (hover: hover) and (pointer: fine) {
 .btn:hover,
 .btn-primary:hover,
 .auth-tab:hover,
@@ -3036,6 +2180,7 @@ body:has(#screen-dashboard.active) {
   transform: skewX(-7deg) rotate(-0.8deg) translate(-2px, -2px) scale(1.03);
   box-shadow: 7px 7px 0 var(--ink-black);
   filter: saturate(1.25);
+}
 }
 
 .btn:active,
@@ -3067,7 +2212,6 @@ body:has(#screen-dashboard.active) {
 }
 
 /* ═══ TABS: pegatinas superpuestas ═══ */
-.tab-nav,
 .auth-tabs {
   display: flex;
   gap: 0.4rem;
@@ -3113,14 +2257,46 @@ body:has(#screen-dashboard.active) {
   box-shadow:
     10px 10px 0 var(--ink-black),
     0 24px 60px rgba(0, 0, 0, 0.55) !important;
-  transform: rotate(-0.7deg);
-  overflow: visible !important;
-  padding: 0 !important;
 }
 
 .modal::backdrop {
   background: rgba(10, 8, 16, 0.78);
   backdrop-filter: blur(3px);
+}
+
+/* ── Abrir / cerrar el modal ──
+   Entra con ease-out (responde al instante y se asienta); sale con ease-in
+   corto (se va sin robar atención). Solo opacity y scale: `scale` se
+   combina con el rotate(-0.6deg) del modal en vez de pisarlo. */
+.modal {
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    scale var(--dur-fast) var(--ease-out),
+    display var(--dur-fast) allow-discrete,
+    overlay var(--dur-fast) allow-discrete;
+}
+.modal:not([open]) {
+  opacity: 0;
+  scale: 0.97;
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--ease-in);
+}
+@starting-style {
+  .modal[open] { opacity: 0; scale: 0.94; }
+}
+.modal::backdrop {
+  transition:
+    opacity var(--dur-fast) var(--ease-out),
+    display var(--dur-fast) allow-discrete,
+    overlay var(--dur-fast) allow-discrete;
+}
+.modal:not([open])::backdrop {
+  opacity: 0;
+  transition-duration: var(--dur-exit);
+  transition-timing-function: var(--ease-in);
+}
+@starting-style {
+  .modal[open]::backdrop { opacity: 0; }
 }
 
 /* Cinta adhesiva en las esquinas del modal */
@@ -3142,8 +2318,6 @@ body:has(#screen-dashboard.active) {
 .modal::before { top: -14px; left: -22px;  transform: rotate(-28deg); }
 .modal::after  { top: -14px; right: -22px; transform: rotate(26deg); }
 
-.modal form { padding: 1.75rem 1.5rem 1.5rem; }
-
 /* ═══ ETIQUETA DEL MODAL: tag de spray ═══ */
 .modal-header-tag {
   font-family: var(--font-graffiti), cursive;
@@ -3151,12 +2325,8 @@ body:has(#screen-dashboard.active) {
   letter-spacing: 2px;
   font-size: 1.5rem;
   color: #fff;
-  padding: 0.7rem 1.4rem;
   border: 3px solid var(--ink-black);
-  border-radius: 4px;
-  transform: rotate(-2deg) skewX(-6deg);
   box-shadow: 5px 5px 0 var(--ink-black);
-  display: inline-block;
   margin-bottom: 1.25rem;
   text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
 }
@@ -3170,8 +2340,7 @@ body:has(#screen-dashboard.active) {
 .modal input[type="time"],
 .modal input[type="number"],
 .modal textarea,
-.modal select,
-.auth-card input {
+.modal select {
   background: #fff !important;
   border: 3px solid var(--ink-black) !important;
   border-radius: 3px !important;
@@ -3185,13 +2354,8 @@ body:has(#screen-dashboard.active) {
 
 .modal input:focus,
 .modal textarea:focus,
-.modal select:focus,
-.auth-card input:focus {
+.modal select:focus {
   outline: none !important;
-  transform: translate(-2px, -2px);
-  box-shadow:
-    4px 4px 0 var(--ink-lime),
-    inset 2px 2px 0 rgba(0, 0, 0, 0.05);
 }
 
 .modal label,
@@ -3215,13 +2379,8 @@ body:has(#screen-dashboard.active) {
 .form-group { flex: 1 1 45%; min-width: 0; }
 
 .modal-actions {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: flex-end;
-  flex-wrap: wrap;
   margin-top: 1.5rem;
   padding-top: 1.25rem;
-  border-top: 3px dashed rgba(18, 16, 26, 0.25);
 }
 
 /* ═══ BOTONES FLOTANTES DE AGREGAR: sello de tinta ═══ */
@@ -3229,9 +2388,12 @@ body:has(#screen-dashboard.active) {
   filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, 0.85));
   transition: transform 0.15s cubic-bezier(0.34, 1.6, 0.5, 1), filter 0.15s ease;
 }
+/* Solo con ratón: en táctil el hover se queda «pegado» tras el toque */
+@media (hover: hover) and (pointer: fine) {
 .btn-add:hover {
   transform: scale(1.12) rotate(-5deg);
   filter: drop-shadow(7px 7px 0 rgba(0, 0, 0, 0.85)) saturate(1.35);
+}
 }
 .btn-add:active {
   transform: scale(0.94) rotate(3deg);
@@ -3255,10 +2417,13 @@ body:has(#screen-dashboard.active) {
   transition: transform 0.12s cubic-bezier(0.34, 1.6, 0.5, 1), box-shadow 0.12s ease;
   cursor: pointer;
 }
+/* Solo con ratón: en táctil el hover se queda «pegado» tras el toque */
+@media (hover: hover) and (pointer: fine) {
 .cal-day:not(.empty):hover {
   transform: translate(-2px, -2px) rotate(-1.5deg);
   box-shadow: 4px 4px 0 var(--ink-black);
   z-index: 3;
+}
 }
 .cal-day.today {
   background: var(--ink-lime) !important;
@@ -3273,14 +2438,6 @@ body:has(#screen-dashboard.active) {
   z-index: 4;
 }
 .cal-day.future { opacity: 0.65; }
-
-.cal-grid-head > * {
-  font-family: var(--font-graffiti), cursive;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #fff;
-  text-shadow: 2px 2px 0 var(--ink-black);
-}
 
 @media (max-width: 480px) {
   .btn, .btn-primary, .btn-ghost, .btn-danger, .tab, .auth-tab {
@@ -3302,29 +2459,7 @@ body:has(#screen-dashboard.active) {
    ║     El scroll ahora vive DENTRO del <form>.                ║
    ╚═══════════════════════════════════════════════════════════╝ */
 .modal {
-  width: min(92vw, 560px) !important;
-  max-width: min(92vw, 560px) !important;
-  max-height: 90vh !important;
-  box-sizing: border-box;
-  /* El modal NO scrollea (para no cortar la cinta); scrollea el form */
-  overflow: visible !important;
-  display: flex;
   flex-direction: column;
-}
-
-.modal.modal-large {
-  width: min(94vw, 640px) !important;
-  max-width: min(94vw, 640px) !important;
-}
-
-.modal form {
-  max-height: 86vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  box-sizing: border-box;
-  /* aire abajo para que los botones nunca queden pegados al borde */
-  padding: 1.75rem 1.5rem 1.75rem !important;
 }
 
 /* Sin esto, los bordes de 3px hacían desbordar los inputs al 100% */
@@ -3344,8 +2479,7 @@ body:has(#screen-dashboard.active) {
    Lo dejamos solo como sombra, sin desplazamiento. */
 .modal input:focus,
 .modal textarea:focus,
-.modal select:focus,
-.auth-card input:focus {
+.modal select:focus {
   transform: none !important;
   box-shadow:
     4px 4px 0 var(--ink-lime),
@@ -3353,84 +2487,24 @@ body:has(#screen-dashboard.active) {
 }
 
 /* Los botones de acción siempre visibles al fondo del form */
-.modal-actions {
-  position: sticky;
-  bottom: -1.75rem;
-  background: var(--ink-paper);
-  margin: 1.5rem -1.5rem -1.75rem;
-  padding: 1rem 1.5rem 1.25rem;
-  border-top: 3px dashed rgba(18, 16, 26, 0.25);
-  z-index: 10;
-}
 
 /* ╔═══════════════════════════════════════════════════════════╗
    ║  GEBE-BOT: PAPEL PEGADO CON CINTA (como el modal)          ║
    ╚═══════════════════════════════════════════════════════════╝ */
-#panel-gebebot .gebebot-panel,
-#panel-gebebot .stats-wrapper,
-.gebebot-panel {
-  position: relative;
-  background: var(--ink-paper) !important;
-  border: 4px solid var(--ink-black) !important;
-  border-radius: 6px !important;
-  box-shadow:
-    10px 10px 0 var(--ink-black),
-    0 24px 60px rgba(0, 0, 0, 0.5) !important;
-  transform: rotate(-0.9deg);
-  padding: 2rem 1.5rem !important;
-  max-width: 620px;
-  margin: 2.5rem auto !important;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  overflow: visible;
-}
 
 /* Cinta adhesiva en las 4 esquinas */
-.gebebot-panel::before,
-.gebebot-panel::after,
-#panel-gebebot .gebebot-panel::before,
-#panel-gebebot .gebebot-panel::after {
-  content: "";
-  position: absolute;
-  width: 90px;
-  height: 30px;
-  background: repeating-linear-gradient(
-    45deg,
-    rgba(255, 255, 255, 0.6) 0 6px,
-    rgba(216, 210, 190, 0.6) 6px 12px
-  );
-  border: 1px solid rgba(0, 0, 0, 0.16);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.32);
-  z-index: 20;
-}
-.gebebot-panel::before { top: -14px; left: -24px;  transform: rotate(-27deg); }
-.gebebot-panel::after  { top: -14px; right: -24px; transform: rotate(25deg); }
 
 /* Textos sobre papel: ahora oscuros, no blancos */
 #panel-gebebot h2,
-#panel-gebebot h3,
-.remote-title {
+#panel-gebebot h3 {
   color: var(--ink-black) !important;
   text-shadow: 3px 3px 0 var(--ink-lime) !important;
   transform: rotate(-1.6deg) skewX(-5deg);
   font-size: 1.9rem;
 }
 
-.stat-label,
-.gebebot-stat > span:first-child {
-  color: var(--ink-black) !important;
-  text-shadow: none !important;
-}
-
-.stat-value,
-.gebebot-stat > span:last-child {
-  color: var(--ink-black) !important;
-  text-shadow: 2px 2px 0 var(--ink-lime) !important;
-}
-
 /* Carril de la barra sobre papel */
-.stat-track,
-.gebebot-stat .bar-track {
+.stat-track {
   background: #fff !important;
   border: 3px solid var(--ink-black) !important;
   box-shadow: inset 3px 3px 0 rgba(0, 0, 0, 0.08) !important;
@@ -3438,8 +2512,7 @@ body:has(#screen-dashboard.active) {
   height: 24px;
 }
 
-.stat-fill,
-.gebebot-stat .bar-fill {
+.stat-fill {
   box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.5) !important;
 }
 
@@ -3453,7 +2526,7 @@ body:has(#screen-dashboard.active) {
   z-index: 9999;
   width: 120px;
   height: 120px;
-  transform: translate(-50%, -50%) scale(0) rotate(var(--spin, 0deg));
+  transform: translate(-50%, -50%) scale(0.35) rotate(var(--spin, 0deg));
   opacity: 0;
   clip-path: polygon(
     50% 0%, 62% 16%, 78% 8%, 76% 26%, 94% 24%, 84% 40%,
@@ -3465,7 +2538,7 @@ body:has(#screen-dashboard.active) {
 }
 
 @keyframes inkSplat {
-  0%   { transform: translate(-50%, -50%) scale(0)    rotate(var(--spin, 0deg)); opacity: 0.95; }
+  0%   { transform: translate(-50%, -50%) scale(0.35) rotate(var(--spin, 0deg)); opacity: 0.95; }
   45%  { transform: translate(-50%, -50%) scale(1.15) rotate(calc(var(--spin, 0deg) + 22deg)); opacity: 0.85; }
   100% { transform: translate(-50%, -50%) scale(1.5)  rotate(calc(var(--spin, 0deg) + 40deg)); opacity: 0; }
 }
@@ -3543,13 +2616,10 @@ body:has(#screen-dashboard.active) {
 
 /* La etiqueta ya no se sale del área visible */
 .modal-header-tag {
-  transform: rotate(-1.2deg) skewX(-4deg);
-  margin: 0 0 1.25rem 0 !important;
   max-width: 100%;
   box-sizing: border-box;
   white-space: normal;
   font-size: clamp(1rem, 4vw, 1.4rem);
-  line-height: 1.25;
 }
 
 /* Nada dentro del modal puede desbordar a los lados */
@@ -3586,11 +2656,14 @@ body:has(#screen-dashboard.active) {
   flex: 0 1 auto;
   white-space: nowrap;
 }
+/* Solo con ratón: en táctil el hover se queda «pegado» tras el toque */
+@media (hover: hover) and (pointer: fine) {
 .modal-actions .btn:hover,
 .modal-actions .btn-primary:hover,
 .modal-actions .btn-ghost:hover,
 .modal-actions .btn-danger:hover {
   transform: skewX(-4deg) rotate(-0.5deg) translate(-2px, -2px);
+}
 }
 .modal-actions .btn:active,
 .modal-actions .btn-primary:active,
@@ -3840,7 +2913,7 @@ html, body {
 #panel-gebebot .stat-fill {
   height: 100%;
   border-radius: 0 !important;
-  transition: width 0.5s cubic-bezier(0.34, 1.3, 0.64, 1);
+  transition: transform 450ms var(--ease-out);
   box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), 0 0 14px currentColor !important;
 }
 #panel-gebebot .stat-fill.hunger    { background: linear-gradient(180deg, #ffb23d, #ff6b00); color: #ff6b00; }
@@ -3953,12 +3026,6 @@ html, body {
    ╚═══════════════════════════════════════════════════════════╝ */
 
 /* Desactivar cualquier doblez de esquina que quedara */
-.sticker-fold-tl::before,
-.sticker-fold-tr::before,
-.sticker-fold-bl::before,
-.sticker-fold-br::before {
-  display: none !important;
-}
 
 .sticker-wrinkles-1,
 .sticker-wrinkles-2,
@@ -4065,633 +3132,284 @@ html, body {
 /* ═══════════════════════════════════════════════════════════
    ESTADO COMPLETADO DEL STICKER
    ═══════════════════════════════════════════════════════════ */
-/* ═══════════════════════════════════════════════════
-   STICKER COMPLETADO — manchas y rayones de pintura
-   El sticker mantiene overflow:hidden, así que el marcado
-   vive DENTRO (manchas + rayón diagonal) y siempre se ve.
-   ═══════════════════════════════════════════════════ */
 .sticker-completed {
-  opacity: 0.9;
-  filter: saturate(0.85);
+  opacity: 0.62;
+  filter: saturate(0.6);
 }
-.sticker-completed .sticker-text,
-.sticker-completed .sticker-title {
+.sticker-completed .sticker-text {
   text-decoration: line-through;
-  text-decoration-thickness: 4px;
-  text-decoration-color: rgba(220, 30, 40, 0.9);
+  text-decoration-thickness: 3px;
 }
-
-/* Capa de manchas/rayones sobre todo el sticker */
-.sticker-completed::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  /* Varias manchas de pintura con radial-gradients */
-  background-image:
-    radial-gradient(ellipse 60px 42px at 22% 30%, rgba(155, 243, 0, 0.55) 0%, rgba(155, 243, 0, 0.4) 55%, transparent 70%),
-    radial-gradient(ellipse 50px 60px at 78% 65%, rgba(255, 45, 148, 0.5) 0%, rgba(255, 45, 148, 0.35) 55%, transparent 72%),
-    radial-gradient(ellipse 40px 38px at 55% 20%, rgba(0, 229, 255, 0.4) 0%, transparent 68%);
-  mix-blend-mode: multiply;
-}
-
-/* Rayón diagonal grueso tipo marcador, de esquina a esquina */
+/* Sello "HECHO" en diagonal */
 .sticker-completed::after {
+  content: "HECHO";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-18deg);
+  font-family: var(--font-graffiti, "Permanent Marker", cursive);
+  font-size: 2.2rem;
+  letter-spacing: 2px;
+  color: rgba(220, 30, 30, 0.85);
+  border: 4px solid rgba(220, 30, 30, 0.85);
+  border-radius: 6px;
+  padding: 0.1em 0.4em;
+  pointer-events: none;
+  z-index: 6;
+}
+/* ╔═══════════════════════════════════════════════════════════╗
+   ║  PESTAÑA CUENTA · papel pegado con cinta sobre pared negra ║
+   ║  Sigue IDENTIDAD-VISUAL.md: borde tinta, sombra dura,      ║
+   ║  cinta de precaución para el estado, texto tinta encima de ║
+   ║  lima/amarillo, mínimo 12 px de texto y 16 px en inputs.   ║
+   ╚═══════════════════════════════════════════════════════════╝ */
+#panel-account {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 5rem 1rem 8rem;
+  background:
+    radial-gradient(ellipse 260px 200px at 12% 18%, rgb(155 243 0 / .16), transparent 70%),
+    radial-gradient(ellipse 300px 240px at 88% 78%, rgb(255 45 148 / .14), transparent 70%),
+    radial-gradient(ellipse 200px 160px at 70% 12%, rgb(0 229 255 / .12), transparent 70%),
+    var(--ink-black);
+}
+
+#panel-account > * { flex-shrink: 0; }
+
+.account-card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 1.5rem;
+  background: var(--ink-paper);
+  color: var(--ink-black);
+  border: 4px solid var(--ink-black);
+  border-radius: 6px;
+  box-shadow: 10px 10px 0 var(--ink-lime), 0 24px 60px rgb(0 0 0 / .5);
+  transform: rotate(-0.6deg);
+}
+
+/* Cinta adhesiva en las esquinas de arriba */
+.account-card::before,
+.account-card::after {
   content: "";
   position: absolute;
-  top: -20%;
-  left: -10%;
-  width: 130%;
-  height: 14px;
-  background: rgba(220, 30, 40, 0.82);
-  transform: rotate(24deg);
-  transform-origin: center;
-  top: 46%;
-  border-radius: 8px;
-  box-shadow: 0 18px 0 -3px rgba(220, 30, 40, 0.35);
-  pointer-events: none;
-  z-index: 6;
-}
-
-/* Etiqueta "HECHO" arriba a la derecha, dentro del sticker */
-.sticker-completed .sticker-header::after {
-  content: "✓ HECHO";
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  background: rgba(220, 30, 40, 0.92);
-  color: #fff;
-  font-family: var(--font-graffiti, "Permanent Marker", cursive);
-  font-size: 0.8rem;
-  letter-spacing: 1px;
-  padding: 0.15em 0.5em;
-  border-radius: 4px;
-  transform: rotate(6deg);
-  z-index: 7;
+  top: -14px;
+  width: 90px;
+  height: 30px;
+  background: repeating-linear-gradient(45deg,
+    rgb(255 255 255 / .55) 0 6px, rgb(218 212 192 / .55) 6px 12px);
+  border: 1px solid rgb(0 0 0 / .18);
+  box-shadow: 0 3px 8px rgb(0 0 0 / .3);
   pointer-events: none;
 }
+.account-card::before { left: -22px;  transform: rotate(-27deg); }
+.account-card::after  { right: -22px; transform: rotate(27deg); }
 
-/* ═══════════════════════════════════════════════════════════
-   SELECTOR DE DÍA (explorar por fecha)
-   ═══════════════════════════════════════════════════════════ */
-#day-picker-bar {
-  position: fixed;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-1deg);
-  z-index: 500;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--ink-paper, #f4f1e8);
-  border: 3px solid var(--ink-black, #12101a);
-  border-radius: 6px;
-  padding: 5px 8px;
-  box-shadow: 4px 4px 0 var(--ink-black, #12101a);
-}
-#day-picker-bar .day-nav {
-  background: var(--ink-black, #12101a);
-  color: #fff;
-  border: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 4px;
-  font-size: 1.3rem;
-  font-weight: bold;
-  cursor: pointer;
-  line-height: 1;
-  transition: transform 0.1s ease, background 0.15s ease;
-}
-#day-picker-bar .day-nav:hover { background: var(--ink-lime, #9bf300); color: var(--ink-black, #12101a); }
-#day-picker-bar .day-nav:active { transform: scale(0.9); }
-#day-label {
-  font-family: var(--font-graffiti, "Permanent Marker", cursive);
-  font-size: 1rem;
-  min-width: 92px;
-  text-align: center;
-  color: var(--ink-black, #12101a);
+.account-title {
+  font-family: "Permanent Marker", cursive;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  line-height: 1.2;
   text-transform: uppercase;
-  letter-spacing: 1px;
-}
-#day-picker-bar .day-today {
-  background: var(--ink-lime, #9bf300);
-  color: var(--ink-black, #12101a);
-  border: 2px solid var(--ink-black, #12101a);
-  border-radius: 4px;
-  padding: 3px 8px;
-  font-family: var(--font-graffiti, "Permanent Marker", cursive);
-  font-size: 0.75rem;
-  cursor: pointer;
-  letter-spacing: 1px;
-}
-#day-picker-bar .day-today:hover { background: #fff; }
-
-/* En móvil, más compacto */
-@media (max-width: 600px) {
-  #day-picker-bar { top: 8px; padding: 4px 6px; gap: 4px; }
-  #day-label { font-size: 0.85rem; min-width: 74px; }
-  #day-picker-bar .day-nav { width: 26px; height: 26px; font-size: 1.1rem; }
+  letter-spacing: 0.06em;
+  margin: 0 0 1rem;
+  transform: rotate(-1.2deg);
+  text-shadow: 3px 3px 0 var(--ink-lime);
 }
 
-/* ═══════════════════════════════════════════════════════════
-   EXPLORADOR DE DÍA — estilo grafiti urbano, junto a +Agregar
-   ═══════════════════════════════════════════════════════════ */
-.day-explorer {
-  position: absolute;
-  bottom: 20px;
-  left: 20px;
-  top: auto;
-  transform: rotate(-1.5deg);
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  background: #12101a;
-  border: 3px solid #12101a;
-  border-radius: 5px;
-  padding: 4px 6px;
-  box-shadow: 4px 4px 0 rgba(0,0,0,0.4), 0 0 0 2px #9bf300;
-}
-.day-explorer .day-exp-btn {
-  background: #9bf300;
-  color: #12101a;
-  border: 2px solid #12101a;
-  width: 30px;
-  height: 30px;
-  border-radius: 4px;
-  font-size: 1.3rem;
-  font-weight: 900;
-  line-height: 1;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.08s ease, background 0.15s ease;
-}
-.day-explorer .day-exp-btn:hover { background: #fff; }
-.day-explorer .day-exp-btn:active { transform: scale(0.88); }
-.day-explorer .day-exp-label {
-  font-family: var(--font-graffiti, "Permanent Marker", cursive);
-  font-size: 0.95rem;
-  min-width: 88px;
-  text-align: center;
-  color: #9bf300;
+/* Estado: cinta de precaución */
+.account-status {
+  display: inline-block;
+  margin: 0 0 1.5rem;
+  padding: 0.5rem 1rem;
+  font-family: "Permanent Marker", cursive;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  text-shadow: 1px 1px 0 #000;
-}
-.day-explorer .day-exp-all {
-  background: #ff2d94;
-  color: #fff;
-  border: 2px solid #12101a;
-  border-radius: 4px;
-  padding: 4px 8px;
-  font-family: var(--font-graffiti, "Permanent Marker", cursive);
-  font-size: 0.72rem;
-  letter-spacing: 1px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-.day-explorer .day-exp-all:hover { background: #ff5cad; }
-
-@media (max-width: 600px) {
-  .day-explorer { bottom: 12px; left: 12px; top: auto; padding: 3px 5px; gap: 3px; }
-  .day-explorer .day-exp-label { font-size: 0.8rem; min-width: 70px; }
-  .day-explorer .day-exp-btn { width: 26px; height: 26px; font-size: 1.1rem; }
-  .day-explorer .day-exp-all { font-size: 0.62rem; padding: 3px 6px; }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   COLLAGE — Tablero libre tipo Canva
-   ═══════════════════════════════════════════════════════════ */
-.collage-board {
-  position: absolute !important;
-  inset: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
-  overflow: hidden !important;
-  padding: 0 !important;
-  display: block !important;
-}
-
-/* Viewport (área visible) — ocupa todo el panel */
-.collage-viewport {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  cursor: grab;
-  background-color: #f7fbff;
-  touch-action: none;
-}
-
-/* Canvas infinito (se mueve con translate+scale) */
-.collage-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 8000px;
-  height: 8000px;
-  transform-origin: 0 0;
-  background-image: url("../images/bg-notebook.png");
-  background-repeat: repeat;
-  background-size: 480px auto;
-}
-
-/* Barra de herramientas — ABAJO al centro */
-.collage-toolbar {
-  position: absolute;
-  bottom: 18px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 60;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: #12101a;
-  border: 3px solid #12101a;
-  border-radius: 8px;
-  padding: 6px 8px;
-  box-shadow: 5px 5px 0 rgba(0,0,0,0.35), 0 0 0 2px #9bf300;
-  flex-wrap: wrap;
-  max-width: 94vw;
-  justify-content: center;
-}
-.collage-tool {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: #f4f1e8;
-  color: #12101a;
-  border: 2px solid #12101a;
-  border-radius: 5px;
-  padding: 6px 10px;
-  font-size: 1.1rem;
-  cursor: pointer;
-  font-family: inherit;
-  transition: transform 0.08s ease, background 0.15s ease;
-}
-.collage-tool span { font-size: 0.8rem; font-weight: 700; }
-.collage-tool:hover { background: #9bf300; }
-.collage-tool:active { transform: scale(0.92); }
-.collage-tool-sep { width: 2px; height: 26px; background: #9bf300; margin: 0 2px; }
-.collage-zoom-label {
-  font-family: var(--font-graffiti, "Permanent Marker", cursive);
-  min-width: 54px;
-  justify-content: center;
-}
-
-/* Elemento genérico del collage */
-.collage-el {
-  position: absolute;
-  cursor: grab;
-  user-select: none;
-  transition: box-shadow 0.15s ease;
-}
-.collage-el:active { cursor: grabbing; }
-.collage-el:hover { box-shadow: 0 6px 22px rgba(0,0,0,0.28); }
-
-.collage-el-del {
-  position: absolute;
-  top: -10px;
-  right: -10px;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: #ff2d94;
-  color: #fff;
-  border: 2px solid #fff;
-  font-size: 1rem;
-  line-height: 1;
-  cursor: pointer;
-  display: none;
-  z-index: 3;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-}
-.collage-el:hover .collage-el-del { display: block; }
-
-/* NOTA (post-it) */
-.collage-el-note {
-  padding: 14px;
+  color: var(--ink-black);
+  border: 3px solid var(--ink-black);
   border-radius: 3px;
-  box-shadow: 3px 4px 12px rgba(0,0,0,0.22);
+  transform: rotate(-1deg);
+  box-shadow: 5px 5px 0 var(--ink-black);
+  text-shadow: 0 0 6px #fff, 0 0 2px #fff;
+  background: repeating-linear-gradient(45deg, #ffd400 0 14px, var(--ink-black) 14px 28px);
+}
+.account-status[data-state="online"] {
+  background: repeating-linear-gradient(45deg, var(--ink-lime) 0 14px, var(--ink-black) 14px 28px);
+}
+.account-status[data-state="offline"] {
+  background: repeating-linear-gradient(45deg, var(--ink-magenta) 0 14px, var(--ink-black) 14px 28px);
+}
+.account-status[data-state="local"] {
+  background: var(--ink-white);
+  text-shadow: none;
+}
+
+.account-meta {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+}
+.account-meta > div {
   display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px dashed rgb(18 16 26 / .25);
 }
-.collage-note-text {
-  width: 100%;
-  height: 100%;
-  outline: none;
-  font-family: "Permanent Marker", var(--font-graffiti), cursive;
-  font-size: 1.15rem;
-  color: #33312b;
-  line-height: 1.35;
-  overflow: auto;
-  cursor: text;
-}
-.collage-note-text:empty::before { content: "Escribe..."; color: rgba(0,0,0,0.3); }
-
-/* IMAGEN */
-.collage-el-image { border-radius: 4px; }
-.collage-el-image img {
-  width: 100%;
-  height: auto;
-  display: block;
-  border-radius: 4px;
-  border: 6px solid #fff;
-  box-shadow: 3px 5px 14px rgba(0,0,0,0.28);
-  pointer-events: none;
-}
-
-/* ARCHIVO (recorte) */
-.collage-el-file {
-  background: #fff;
-  border: 2px solid #12101a;
-  border-radius: 6px;
-  padding: 8px;
-  box-shadow: 3px 4px 12px rgba(0,0,0,0.22);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.collage-file-cut {
-  flex: 1;
-  background: #eee;
-  border-radius: 4px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.collage-file-cut img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.collage-file-icon { font-size: 3rem; }
-.collage-file-name {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-align: center;
-  color: #12101a;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* PENDIENTE (tarea/hábito/recordatorio) */
-.collage-el-item {
-  background: #fff;
-  border: 3px solid var(--item-accent, #9bf300);
-  border-radius: 8px;
-  padding: 12px;
-  box-shadow: 3px 4px 12px rgba(0,0,0,0.22);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.collage-item-badge {
-  align-self: flex-start;
-  background: var(--item-accent, #9bf300);
-  color: #12101a;
-  font-family: var(--font-graffiti, "Permanent Marker", cursive);
-  font-size: 0.7rem;
-  padding: 2px 8px;
-  border-radius: 4px;
-  letter-spacing: 1px;
-}
-.collage-item-title { font-size: 1.05rem; font-weight: 700; color: #12101a; line-height: 1.25; }
-
-/* Modal picker de pendientes */
-.collage-picker-tabs { display: flex; gap: 6px; margin: 14px 0; }
-.cp-tab {
-  flex: 1;
-  padding: 8px;
-  border: 2px solid #12101a;
-  background: #f4f1e8;
-  border-radius: 5px;
-  font-weight: 700;
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-.cp-tab.active { background: #9bf300; }
-.collage-picker-list { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
-.collage-picker-row {
-  text-align: left;
-  padding: 10px 12px;
-  border: 1px solid #ddd;
-  border-left: 5px solid #9bf300;
-  border-radius: 4px;
-  background: #fff;
-  cursor: pointer;
-  font-size: 0.95rem;
-  transition: background 0.12s ease;
-}
-.collage-picker-row:hover { background: #f0f0f0; }
-.collage-picker-empty { text-align: center; color: #999; padding: 30px; }
-
-/* Móvil */
-@media (max-width: 600px) {
-  .collage-toolbar { bottom: 10px; gap: 4px; padding: 4px 6px; }
-  .collage-tool { padding: 5px 7px; font-size: 1rem; }
-  .collage-tool span { display: none; }
-}
-
-/* ═══════════════════════════════════════════════════════════
-   VARIANTES DE COLOR para las manchas de completado (random)
-   ═══════════════════════════════════════════════════════════ */
-.sticker-completed.splat-lime::before {
-  background-image:
-    radial-gradient(ellipse 60px 42px at 22% 30%, rgba(155,243,0,0.55) 0%, rgba(155,243,0,0.4) 55%, transparent 70%),
-    radial-gradient(ellipse 50px 60px at 78% 65%, rgba(123,47,255,0.45) 0%, transparent 72%),
-    radial-gradient(ellipse 40px 38px at 55% 20%, rgba(0,229,255,0.4) 0%, transparent 68%);
-}
-.sticker-completed.splat-magenta::before {
-  background-image:
-    radial-gradient(ellipse 60px 42px at 25% 32%, rgba(255,45,148,0.55) 0%, rgba(255,45,148,0.4) 55%, transparent 70%),
-    radial-gradient(ellipse 50px 60px at 76% 62%, rgba(255,107,0,0.45) 0%, transparent 72%),
-    radial-gradient(ellipse 40px 38px at 52% 22%, rgba(155,243,0,0.4) 0%, transparent 68%);
-}
-.sticker-completed.splat-cyan::before {
-  background-image:
-    radial-gradient(ellipse 60px 42px at 20% 28%, rgba(0,229,255,0.55) 0%, rgba(0,229,255,0.4) 55%, transparent 70%),
-    radial-gradient(ellipse 50px 60px at 80% 66%, rgba(155,243,0,0.45) 0%, transparent 72%),
-    radial-gradient(ellipse 40px 38px at 55% 20%, rgba(255,45,148,0.4) 0%, transparent 68%);
-}
-.sticker-completed.splat-orange::before {
-  background-image:
-    radial-gradient(ellipse 60px 42px at 24% 30%, rgba(255,107,0,0.55) 0%, rgba(255,107,0,0.4) 55%, transparent 70%),
-    radial-gradient(ellipse 50px 60px at 78% 64%, rgba(255,45,148,0.45) 0%, transparent 72%),
-    radial-gradient(ellipse 40px 38px at 54% 22%, rgba(255,209,0,0.45) 0%, transparent 68%);
-}
-.sticker-completed.splat-purple::before {
-  background-image:
-    radial-gradient(ellipse 60px 42px at 22% 32%, rgba(123,47,255,0.5) 0%, rgba(123,47,255,0.38) 55%, transparent 70%),
-    radial-gradient(ellipse 50px 60px at 78% 63%, rgba(0,229,255,0.45) 0%, transparent 72%),
-    radial-gradient(ellipse 40px 38px at 55% 20%, rgba(255,45,148,0.4) 0%, transparent 68%);
-}
-/* El rayón diagonal también varía de color */
-.sticker-completed.splat-lime::after    { background: rgba(123,47,255,0.82); box-shadow: 0 18px 0 -3px rgba(123,47,255,0.35); }
-.sticker-completed.splat-magenta::after { background: rgba(255,45,148,0.82); box-shadow: 0 18px 0 -3px rgba(255,45,148,0.35); }
-.sticker-completed.splat-cyan::after    { background: rgba(0,180,220,0.82);  box-shadow: 0 18px 0 -3px rgba(0,180,220,0.35); }
-.sticker-completed.splat-orange::after  { background: rgba(255,107,0,0.85);  box-shadow: 0 18px 0 -3px rgba(255,107,0,0.35); }
-.sticker-completed.splat-purple::after  { background: rgba(123,47,255,0.82); box-shadow: 0 18px 0 -3px rgba(123,47,255,0.35); }
-
-/* ═══════════════════════════════════════════════════════════
-   HORARIO ESCOLAR — bloques tipo cinta / pintura
-   ═══════════════════════════════════════════════════════════ */
-.cal-mode-switch {
-  display: flex; gap: 6px; justify-content: center;
-  margin: 10px auto 6px; padding: 4px;
-  background: #12101a; border-radius: 6px; width: fit-content;
-  box-shadow: 3px 3px 0 rgba(0,0,0,.35);
-}
-.cal-mode {
-  background: transparent; color: #fff; border: none;
-  padding: 6px 18px; border-radius: 4px; cursor: pointer;
-  font-family: var(--font-graffiti, "Permanent Marker", cursive);
-  font-size: .9rem; letter-spacing: 1px;
-}
-.cal-mode.active { background: #9bf300; color: #12101a; }
-
-.sched-toolbar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; padding: 4px 10px 10px;
-}
-.sched-sub-switch { display: flex; gap: 4px; }
-.sched-sub {
-  background: #12101a; color: #fff; border: 2px solid #12101a;
-  padding: 5px 12px; border-radius: 4px; cursor: pointer;
-  font-size: .72rem; font-weight: 700; letter-spacing: 1px;
-}
-.sched-sub.active { background: #00e5ff; color: #12101a; }
-.sched-add {
-  background: #ff2d94; color: #fff; border: 2px solid #12101a;
-  padding: 6px 14px; border-radius: 5px; cursor: pointer;
-  font-family: var(--font-graffiti, "Permanent Marker", cursive);
-  font-size: .85rem; letter-spacing: 1px;
-  box-shadow: 3px 3px 0 #12101a;
-}
-.sched-add:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 #12101a; }
-
-/* ── Vista SEMANA ── */
-.sched-week { overflow: auto; padding: 0 8px 20px; }
-.sw-grid { display: flex; gap: 3px; min-width: 320px; }
-.sw-hours { flex: 0 0 52px; padding-top: 26px; }
-.sw-hour {
-  font-size: .82rem; font-weight: 800; color: #ffffff; opacity: 1;
-  text-shadow: 1px 1px 0 #12101a, -1px 1px 0 #12101a,
-               1px -1px 0 #12101a, -1px -1px 0 #12101a;
-  border-top: 1px dashed rgba(255,255,255,.35); padding-top: 2px;
-}
-.sw-day { flex: 1; min-width: 52px; }
-.sw-day-head {
-  height: 26px; display: flex; align-items: center; justify-content: center;
-  font-family: var(--font-graffiti, "Permanent Marker", cursive);
-  background: #12101a; color: #9bf300; border-radius: 4px 4px 0 0;
-  font-size: .85rem;
-}
-.sw-col { position: relative; background: rgba(255,255,255,.35); border-radius: 0 0 4px 4px; }
-.sw-line { position: absolute; left: 0; right: 0; border-top: 1px dashed rgba(0,0,0,.15); }
-.sw-class {
-  position: absolute; left: 2px; right: 2px;
-  border: 2px solid #12101a; border-radius: 4px;
-  padding: 3px 4px; overflow: hidden; cursor: pointer;
-  box-shadow: 2px 2px 0 rgba(0,0,0,.4);
-  display: flex; flex-direction: column; gap: 1px;
-}
-.sw-class:hover { filter: brightness(1.08); }
-.swc-name {
-  font-size: .62rem; font-weight: 800; color: #12101a; line-height: 1.05;
-  overflow: hidden; text-overflow: ellipsis;
-}
-.swc-room { font-size: .55rem; color: rgba(0,0,0,.65); font-weight: 700; }
-
-/* ── Vista DÍA ── */
-.sched-day { padding: 0 12px 20px; }
-.sd-daybar { display: flex; gap: 5px; justify-content: center; margin-bottom: 12px; }
-.sd-day {
-  width: 34px; height: 34px; border-radius: 50%;
-  border: 2px solid #12101a; background: #fff; cursor: pointer;
-  font-weight: 800; color: #12101a;
-}
-.sd-day.active { background: #9bf300; box-shadow: 2px 2px 0 #12101a; }
-.sd-list { display: flex; flex-direction: column; gap: 8px; }
-.sd-item {
-  display: flex; gap: 12px; align-items: center;
-  background: #fff; border: 2px solid #12101a; border-left-width: 8px;
-  border-radius: 6px; padding: 10px 12px; cursor: pointer;
-  box-shadow: 3px 3px 0 rgba(0,0,0,.25);
-}
-.sd-item:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(0,0,0,.25); }
-.sd-time {
-  font-family: var(--font-graffiti, "Permanent Marker", cursive);
-  font-size: 1rem; color: #12101a; line-height: 1.1; text-align: center;
-  min-width: 56px;
-}
-.sd-time span { display: block; font-size: .7rem; opacity: .55; }
-.sd-name { font-weight: 800; color: #12101a; font-size: 1rem; }
-.sd-room { font-size: .78rem; color: #666; }
-.sched-empty { text-align: center; color: #12101a; opacity: .6; padding: 24px 10px; }
-
-/* ── Modal de clase ── */
-.class-days { display: flex; gap: 6px; margin: 4px 0 10px; }
-.cday {
-  flex: 1; padding: 9px 0; border: 2px solid #12101a; background: #fff;
-  border-radius: 5px; font-weight: 800; cursor: pointer; color: #12101a;
-}
-.cday.on { background: #9bf300; box-shadow: 2px 2px 0 #12101a; }
-.class-colors { display: flex; gap: 8px; margin: 4px 0 10px; }
-.ccolor {
-  width: 34px; height: 34px; border-radius: 50%;
-  border: 3px solid #12101a; cursor: pointer;
-}
-.ccolor.on { transform: scale(1.15); box-shadow: 0 0 0 3px #fff, 0 0 0 5px #12101a; }
-
-@media (max-width: 600px) {
-  .sw-hours { flex: 0 0 46px; }
-  .sw-day { min-width: 44px; }
-  .swc-name { font-size: .55rem; }
-}
-
-
-/* Selector de color libre (gradiente del sistema) */
-.class-color-row { display: flex; align-items: center; gap: 12px; margin: 4px 0 12px; }
-.class-color-row input[type="color"] {
-  width: 60px; height: 44px; padding: 0; cursor: pointer;
-  border: 3px solid #12101a; border-radius: 8px; background: none;
-  box-shadow: 3px 3px 0 rgba(0,0,0,.3);
-}
-.color-presets { display: flex; gap: 6px; flex-wrap: wrap; }
-.color-presets .ccolor { width: 28px; height: 28px; border-width: 2px; }
-
-/* ═══ MARCA DE MATERIA en los stickers (estilo urbano) ═══
-   Estrella Y2K de 4 puntas + etiqueta con el color de la clase */
-.subject-mark {
-  position: absolute;
-  top: 6px; right: 8px;
-  display: flex; align-items: center; gap: 4px;
-  z-index: 6;
-  pointer-events: none;
-  transform: rotate(8deg);
-}
-.subject-mark svg {
-  width: 26px; height: 26px;
-  fill: var(--sm-color, #9bf300);
-  filter: drop-shadow(2px 2px 0 #12101a);
-}
-.sm-label {
-  max-width: 96px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  background: var(--sm-color, #9bf300);
-  color: #12101a;
-  font-size: .58rem; font-weight: 800; letter-spacing: .4px;
+.account-meta dt {
+  font-family: "Permanent Marker", cursive;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 3px 7px;
-  border: 2px solid #12101a;
-  border-radius: 4px;
-  box-shadow: 2px 2px 0 rgba(0,0,0,.35);
-  transform: rotate(-3deg);
 }
-/* En stickers completados, la marca se atenúa junto con el resto */
-.sticker-completed .subject-mark { opacity: .55; }
+.account-meta dd {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
 
-@media (max-width: 600px) {
-  .sm-label { max-width: 70px; font-size: .52rem; }
-  .subject-mark svg { width: 22px; height: 22px; }
+.account-detail {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
+
+/* Aviso discreto: sin sesión los datos viven solo aquí */
+.account-notice {
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  border: 2px dashed var(--ink-black);
+  border-radius: 3px;
+  background: rgb(255 255 255 / .6);
+}
+
+/* Formulario: casillas de stencil */
+.account-card .auth-tabs {
+  border-bottom: none;
+  border-radius: 0;
+  overflow: visible;
+  margin-bottom: 1.5rem;
+  gap: 0.5rem;
+}
+.account-card .auth-tab {
+  background: var(--ink-white);
+  font-size: 0.875rem;
+  padding: 0.5rem 1rem;
+  margin-bottom: 0;
+  flex: 0 1 auto;
+  white-space: nowrap;
+}
+.account-card .auth-tab.active { background: var(--ink-lime) !important; color: var(--ink-black); }
+
+.account-card .login-form { gap: 0.75rem; }
+
+.account-card .login-form label {
+  font-family: "Permanent Marker", cursive;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-black);
+  margin-top: 0.25rem;
+}
+
+.account-card .login-form input {
+  font-size: 1rem;              /* 16 px: iOS no hace zoom al enfocar */
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+  background: var(--ink-white);
+  border: 3px solid var(--ink-black);
+  border-radius: 3px;
+  box-shadow: inset 3px 3px 0 rgb(0 0 0 / .07);
+  transition: box-shadow 120ms ease;
+}
+.account-card .login-form input:focus {
+  outline: none;
+  box-shadow: 4px 4px 0 var(--ink-lime), inset 2px 2px 0 rgb(0 0 0 / .05);
+}
+
+.account-card .error-msg {
+  background: var(--ink-white);
+  color: var(--ink-black);
+  border: 3px solid var(--ink-magenta);
+  font-size: 0.875rem;
+}
+
+.account-card .btn-primary { margin-top: 0.75rem; align-self: flex-start; }
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* Diálogo de importar */
+.import-text {
+  font-size: 1rem;
+  line-height: 1.5;
+  margin: 0 0 0.5rem;
+}
+
+@media (max-width: 480px) {
+  #panel-account { padding: 4.5rem 1rem 7rem; }
+  .account-card { padding: 1.75rem 1rem 1.25rem; box-shadow: 6px 6px 0 var(--ink-lime), 0 18px 40px rgb(0 0 0 / .5); }
+  .account-card::before, .account-card::after { width: 60px; height: 22px; }
+}
+
+/* ── Punto de pestaña activo: crece desde punto a píldora ──
+   El ancho cambia al instante (es layout); lo que se ve crecer es un
+   scaleX que parte del tamaño de un punto. */
+.tab-dot.active {
+  animation: dotGrow var(--dur-fast) var(--ease-out);
+}
+@keyframes dotGrow {
+  from { transform: scaleX(0.4); }
+}
+
+/* ── Calendario: cambiar de día ──
+   El día elegido recibe un sello (se hunde y vuelve) y la agenda del día
+   entra de abajo, fila tras fila. Es corto porque se usa seguido. */
+.cal-day.just-selected {
+  animation: dayStamp 220ms var(--ease-out);
+}
+@keyframes dayStamp {
+  from { transform: scale(0.86) rotate(-3deg); }
+}
+.cal-detail.day-changed > h3,
+.cal-detail.day-changed > .cal-detail-hint,
+.cal-detail.day-changed .cal-hour-block {
+  animation: agendaIn 220ms var(--ease-out) both;
+}
+.cal-detail.day-changed .cal-hour-block:nth-child(1) { animation-delay: 30ms; }
+.cal-detail.day-changed .cal-hour-block:nth-child(2) { animation-delay: 60ms; }
+.cal-detail.day-changed .cal-hour-block:nth-child(3) { animation-delay: 85ms; }
+.cal-detail.day-changed .cal-hour-block:nth-child(4) { animation-delay: 105ms; }
+.cal-detail.day-changed .cal-hour-block:nth-child(n+5) { animation-delay: 120ms; }
+@keyframes agendaIn {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+/* ── Movimiento reducido: menos y más suave, no cero ──
+   Se quitan desplazamientos y rebotes; se conservan los fundidos que explican. */
+@media (prefers-reduced-motion: reduce) {
+  .sticker.sticker-enter      { animation: fadeOnly 200ms var(--ease-out) var(--enter-delay, 0ms) both; }
+  .sticker.sticker-just-done  { animation: none; }
+  .sticker.sticker-just-done::after { animation: fadeOnly 200ms var(--ease-out) both; }
+  .sticker.clicked            { animation: none; }
+  .ink-splat, .ink-drop       { display: none; }
+  .modal, .modal:not([open])  { scale: 1; }
+  .tab-dot.active, .cal-day.just-selected { animation: none; }
+  .cal-detail.day-changed > h3,
+  .cal-detail.day-changed > .cal-detail-hint,
+  .cal-detail.day-changed .cal-hour-block { animation-name: fadeOnly; }
+  .stat-fill { transition-duration: 0ms; }
+  .sync-pixel { animation: none !important; }
+}
+@keyframes fadeOnly { from { opacity: 0; } }
