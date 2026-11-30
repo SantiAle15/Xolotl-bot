@@ -366,6 +366,25 @@ export function nudgeBoard(containerId, intensity = 1) {
   scheduleSave(board);
 }
 
+/**
+ * Inercia al llegar: el panel frena y lo que lleva encima sigue un poquito
+ * en la dirección en que venía. dirX = -1 (venía hacia la izquierda) o +1.
+ */
+export function settleBoard(containerId, dirX, intensity = 1) {
+  const board = boards.get(containerId);
+  if (!board || !hasMatter()) return;
+
+  for (const entry of board.bodies.values()) {
+    const m = entry.body.mass;
+    const fx = dirX * (0.018 + Math.random() * 0.006) * intensity * m;
+    const fy = (Math.random() - 0.5) * 0.004 * intensity * m;
+    Matter.Body.applyForce(entry.body, entry.body.position, { x: fx, y: fy });
+    Matter.Body.setAngularVelocity(entry.body, dirX * (0.01 + Math.random() * 0.02) * intensity);
+  }
+  wake(board);
+  scheduleSave(board);
+}
+
 // ════════════════════════════════════════════════════════════════════
 //  SINCRONIZACIÓN DOM ↔ FÍSICA
 // ════════════════════════════════════════════════════════════════════

@@ -243,13 +243,6 @@ function updateDots(target) {
   });
 }
 
-// Empujón FÍSICO real al cambiar de pestaña
-function jiggleStickers(tabName, intensity = 1) {
-  const containerId = STICKER_CONTAINERS[tabName];
-  if (!containerId) return;
-  physics.nudgeBoard(containerId, intensity);
-}
-
 // ═══════════════════════════════════════════════════════════
 //  CAMBIO DE PESTAÑA · a prueba de toques rápidos
 //  Cada panel tiene UNA posición (data-pos): center | left | right | parked.
@@ -258,6 +251,8 @@ function jiggleStickers(tabName, intensity = 1) {
 //  Nunca hay estado "a medias": el último toque siempre gana.
 // ═══════════════════════════════════════════════════════════
 const PANEL_SAFETY_MS = 700;   // por si transitionend no llega (pestaña oculta, etc.)
+
+let lastTravelDir = -1;   // -1: el último panel entró moviéndose a la izquierda
 
 function panelOf(tab) { return document.getElementById(`panel-${tab}`); }
 
@@ -285,7 +280,7 @@ function onPanelArrived(tab) {
   else physics.deactivateAll();
   // El pizarrón se redibuja ya visible (así mide bien el lienzo)
   if (tab === "collage") refreshCollage();
-  if (!prefersReducedMotion()) jiggleStickers(tab, 0.55);
+  if (!prefersReducedMotion() && cid) physics.settleBoard(cid, lastTravelDir, 1);
 }
 
 function prefersReducedMotion() {
@@ -303,8 +298,10 @@ function switchTab(target, directionHint) {
   const direction = directionHint || (toIdx > fromIdx ? "next" : "prev");
   const enterSide = direction === "next" ? "right" : "left";
   const exitSide = direction === "next" ? "left" : "right";
+  lastTravelDir = direction === "next" ? -1 : 1;
 
-  if (!prefersReducedMotion()) jiggleStickers(currentTab, 1);
+  // La hoja que se va se lleva sus stickers quietos encima: física congelada
+  physics.deactivateAll();
   if (target === "calendar") refreshCalendar();   // pintado antes de que entre
 
   // Un tercer panel que seguía saliendo de un toque anterior: se va ya,

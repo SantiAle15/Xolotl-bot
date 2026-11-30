@@ -36,7 +36,39 @@ export function refreshCalendar() {
   renderCalendar();
 }
 
-function changeMonth(delta) {
+// ── Volteo de hoja al cambiar de mes ──
+// Una copia de la hoja (.cal-leaf, sin listeners: es solo papel) pivota en
+// la espiral sobre la hoja base. renderCalendar() solo toca textos y
+// #cal-grid-days, así que la hoja añadida a .cal-grid sobrevive al re-render.
+let flip = null;   // { leaf, shade, done } del volteo en curso
+
+function finishFlip() {
+  if (!flip) return;
+  const { leaf, shade, done } = flip;
+  flip = null;
+  leaf.remove();
+  shade?.remove();
+  done?.();
+}
+
+function makeLeaf(grid) {
+  const leaf = document.createElement("div");
+  leaf.className = "cal-leaf";
+  leaf.setAttribute("aria-hidden", "true");
+  const front = document.createElement("div");
+  front.className = "cal-leaf-front";
+  front.innerHTML = grid.innerHTML;
+  front.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+  front.querySelectorAll("[role]").forEach((n) => n.removeAttribute("role"));
+  // El sello del día recién elegido no debe repetirse en la copia
+  front.querySelectorAll(".just-selected").forEach((n) => n.classList.remove("just-selected"));
+  const back = document.createElement("div");
+  back.className = "cal-leaf-back";
+  leaf.append(front, back);
+  return leaf;
+}
+
+function stepMonth(delta) {
   currentMonth += delta;
   if (currentMonth < 0) {
     currentMonth = 11;
@@ -45,7 +77,46 @@ function changeMonth(delta) {
     currentMonth = 0;
     currentYear++;
   }
-  renderCalendar();
+}
+
+function changeMonth(delta) {
+  finishFlip();                                // un toque nuevo termina el anterior
+  const grid = document.querySelector("#cal-view-month .cal-grid");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  stepMonth(delta);
+  if (!grid) { renderCalendar(); return; }
+
+  const shade = reduce ? null : Object.assign(document.createElement("div"), { className: "cal-shade" });
+  let leaf;
+
+  if (delta > 0 || reduce) {
+    // La hoja vieja se levanta; debajo ya está el mes nuevo.
+    // (En movimiento reducido, ambos sentidos: la hoja vieja se funde.)
+    leaf = makeLeaf(grid);
+    renderCalendar();
+    grid.append(leaf);
+    if (shade) grid.append(shade);
+    leaf.classList.add("flip-up");
+    flip = { leaf, shade };
+  } else {
+    // Una hoja con el mes nuevo baja sobre el viejo
+    renderCalendar();
+    leaf = makeLeaf(grid);                     // ahora tiene el mes nuevo
+    stepMonth(-delta); renderCalendar(); stepMonth(delta);   // la base vuelve al mes viejo
+    grid.append(leaf);
+    if (shade) grid.append(shade);
+    leaf.classList.add("flip-down");
+    flip = { leaf, shade, done: () => renderCalendar() };
+  }
+
+  // Solo el fin de la animación de la propia hoja (las caras también animan
+  // y su animationend sube hasta aquí)
+  leaf.addEventListener("animationend", (e) => {
+    if (e.target === leaf && flip?.leaf === leaf) finishFlip();
+  });
+  // Red de seguridad: si animationend no llega, se cierra igual (solo este volteo)
+  setTimeout(() => { if (flip?.leaf === leaf) finishFlip(); }, 700);
 }
 
 function renderCalendar() {
@@ -157,6 +228,12 @@ function renderCalendar() {
     }
     
     dayEl.addEventListener("click", () => {
+      // Tocar un día durante un volteo lo termina. Si era hacia atrás (‹),
+      // este día pertenece a la base vieja, que se acaba de re-renderizar:
+      // el toque se ignora para no seleccionar un día del mes equivocado.
+      const staleBase = !!flip?.done;
+      finishFlip();
+      if (staleBase) return;
       const changed = selectedDate !== dateStr;
       selectedDate = dateStr;
       renderCalendar();
