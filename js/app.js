@@ -543,7 +543,9 @@ function bootstrap() {
   initCalendar();
   initDashboardActions();
   initAccount();
-  initInkSplats();
+  // Manchas de tinta al tocar: desactivadas (se veían raras). La función
+  // sigue en este archivo por si algún día se quiere recuperar.
+  // initInkSplats();
   initInstall();
   initDayPicker();
   initCollage();

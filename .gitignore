@@ -2,3 +2,10 @@
 .aider-desk/
 .claude/
 plans/
+# Originales pesados de las imágenes: la página usa las versiones WebP
+# de images/cg/ e images/bg-sinc.webp. Se quedan en la carpeta, sin subir.
+images/CG*.png
+images/SAG0*.png
+images/Cadenas.png
+images/bg-sinc.jpeg
+images/[0-9a-f][0-9a-f][0-9a-f][0-9a-f]*[0-9a-f].png
