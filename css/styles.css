@@ -1880,18 +1880,18 @@ body:has(#screen-dashboard.active) {
   animation: splatIn 240ms var(--ease-out) 120ms both;
 }
 .sticker.sticker-just-done::after {
-  transform-origin: left center;
-  animation: strokeIn 260ms var(--ease-out) 180ms both;
+  animation: strokeIn 320ms var(--ease-out) 180ms both;
 }
 .sticker.sticker-just-done .sticker-header::after {
   animation: tagIn 220ms var(--ease-out) 300ms both;
 }
+/* El arrugado aparece; los rayones se "dibujan" de izquierda a derecha */
 @keyframes splatIn {
-  from { opacity: 0; transform: scale(1.15); }
+  from { opacity: 0; }
 }
 @keyframes strokeIn {
-  from { opacity: 0; transform: rotate(24deg) scaleX(0.1); }
-  to   { opacity: 1; transform: rotate(24deg) scaleX(1); }
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
 }
 @keyframes tagIn {
   from { opacity: 0; transform: rotate(6deg) scale(1.4); }
@@ -3152,48 +3152,63 @@ html, body {
    El sticker mantiene overflow:hidden, así que el marcado
    vive DENTRO (manchas + rayón diagonal) y siempre se ve.
    ═══════════════════════════════════════════════════ */
+/* Papel usado: un poco gastado, amarillento y "aplastado" */
 .sticker-completed {
-  opacity: 0.9;
-  filter: saturate(0.85);
+  filter: saturate(0.75) sepia(0.15) contrast(0.96);
+  box-shadow:
+    inset 0 0 22px rgba(0, 0, 0, 0.22),
+    0 3px 8px rgba(0, 0, 0, 0.25) !important;
 }
 .sticker-completed .sticker-text,
 .sticker-completed .sticker-title {
+  opacity: 0.8;
   text-decoration: line-through;
-  text-decoration-thickness: 4px;
-  text-decoration-color: rgba(220, 30, 40, 0.9);
+  text-decoration-thickness: 3px;
+  text-decoration-color: rgba(18, 16, 26, 0.7);
 }
 
-/* Capa de manchas/rayones sobre todo el sticker */
+/* Capa de papel MALLUGADO: facetas de luz/sombra (arrugado en bola)
+   + pliegues finos cruzados. Nada de manchas opacas. */
 .sticker-completed::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  /* Varias manchas de pintura con radial-gradients */
+  opacity: 1;
+  mix-blend-mode: hard-light;
   background-image:
-    radial-gradient(ellipse 60px 42px at 22% 30%, rgba(155, 243, 0, 0.55) 0%, rgba(155, 243, 0, 0.4) 55%, transparent 70%),
-    radial-gradient(ellipse 50px 60px at 78% 65%, rgba(255, 45, 148, 0.5) 0%, rgba(255, 45, 148, 0.35) 55%, transparent 72%),
-    radial-gradient(ellipse 40px 38px at 55% 20%, rgba(0, 229, 255, 0.4) 0%, transparent 68%);
-  mix-blend-mode: multiply;
+    /* pliegues: línea de luz + línea de sombra pegadas */
+    linear-gradient(112deg, transparent 28%, rgba(255,255,255,0.35) 29.5%, rgba(0,0,0,0.28) 30.5%, transparent 32.5%),
+    linear-gradient(64deg,  transparent 55%, rgba(255,255,255,0.30) 56.5%, rgba(0,0,0,0.25) 57.5%, transparent 59.5%),
+    linear-gradient(158deg, transparent 66%, rgba(255,255,255,0.28) 67.5%, rgba(0,0,0,0.22) 68.5%, transparent 70.5%),
+    linear-gradient(28deg,  transparent 18%, rgba(255,255,255,0.25) 19.5%, rgba(0,0,0,0.20) 20.5%, transparent 22.5%),
+    linear-gradient(-38deg, transparent 74%, rgba(255,255,255,0.25) 75.5%, rgba(0,0,0,0.20) 76.5%, transparent 78.5%),
+    /* facetas del arrugado: abanicos de luz y sombra desde dos centros */
+    conic-gradient(from 10deg at 38% 42%,
+      rgba(255,255,255,0.16) 0 40deg, rgba(0,0,0,0.12) 40deg 95deg,
+      rgba(255,255,255,0.10) 95deg 150deg, rgba(0,0,0,0.16) 150deg 205deg,
+      rgba(255,255,255,0.14) 205deg 270deg, rgba(0,0,0,0.10) 270deg 320deg,
+      rgba(255,255,255,0.12) 320deg 360deg),
+    conic-gradient(from -30deg at 70% 72%,
+      rgba(0,0,0,0.10) 0 60deg, rgba(255,255,255,0.12) 60deg 130deg,
+      rgba(0,0,0,0.14) 130deg 200deg, rgba(255,255,255,0.08) 200deg 290deg,
+      rgba(0,0,0,0.08) 290deg 360deg),
+    /* bordes sobados */
+    radial-gradient(ellipse 85% 80% at 50% 50%, transparent 60%, rgba(60,40,20,0.22) 100%);
 }
 
-/* Rayón diagonal grueso tipo marcador, de esquina a esquina */
+/* Rayones de marcador de colores: una X grande + garabato,
+   como cuando tachas algo que ya no sirve */
 .sticker-completed::after {
   content: "";
   position: absolute;
-  top: -20%;
-  left: -10%;
-  width: 130%;
-  height: 14px;
-  background: rgba(220, 30, 40, 0.82);
-  transform: rotate(24deg);
-  transform-origin: center;
-  top: 46%;
-  border-radius: 8px;
-  box-shadow: 0 18px 0 -3px rgba(220, 30, 40, 0.35);
-  pointer-events: none;
+  inset: 0;
   z-index: 6;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.88;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round' vector-effect='non-scaling-stroke'%3E%3Cpath d='M8 10 C30 32 55 58 93 90' stroke='%23ff2d94' stroke-width='9' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M92 8 C70 35 40 62 7 93' stroke='%2300c8ee' stroke-width='8' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M6 40 L90 30 L10 55 L94 47 L14 68' stroke='%239bf300' stroke-width='6' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M12 84 Q50 72 88 80' stroke='%23ff6b00' stroke-width='5' vector-effect='non-scaling-stroke'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
 /* Etiqueta "HECHO" arriba a la derecha, dentro del sticker */
@@ -3578,42 +3593,16 @@ html, body {
 /* ═══════════════════════════════════════════════════════════
    VARIANTES DE COLOR para las manchas de completado (random)
    ═══════════════════════════════════════════════════════════ */
-.sticker-completed.splat-lime::before {
-  background-image:
-    radial-gradient(ellipse 60px 42px at 22% 30%, rgba(155,243,0,0.55) 0%, rgba(155,243,0,0.4) 55%, transparent 70%),
-    radial-gradient(ellipse 50px 60px at 78% 65%, rgba(123,47,255,0.45) 0%, transparent 72%),
-    radial-gradient(ellipse 40px 38px at 55% 20%, rgba(0,229,255,0.4) 0%, transparent 68%);
-}
-.sticker-completed.splat-magenta::before {
-  background-image:
-    radial-gradient(ellipse 60px 42px at 25% 32%, rgba(255,45,148,0.55) 0%, rgba(255,45,148,0.4) 55%, transparent 70%),
-    radial-gradient(ellipse 50px 60px at 76% 62%, rgba(255,107,0,0.45) 0%, transparent 72%),
-    radial-gradient(ellipse 40px 38px at 52% 22%, rgba(155,243,0,0.4) 0%, transparent 68%);
-}
-.sticker-completed.splat-cyan::before {
-  background-image:
-    radial-gradient(ellipse 60px 42px at 20% 28%, rgba(0,229,255,0.55) 0%, rgba(0,229,255,0.4) 55%, transparent 70%),
-    radial-gradient(ellipse 50px 60px at 80% 66%, rgba(155,243,0,0.45) 0%, transparent 72%),
-    radial-gradient(ellipse 40px 38px at 55% 20%, rgba(255,45,148,0.4) 0%, transparent 68%);
-}
-.sticker-completed.splat-orange::before {
-  background-image:
-    radial-gradient(ellipse 60px 42px at 24% 30%, rgba(255,107,0,0.55) 0%, rgba(255,107,0,0.4) 55%, transparent 70%),
-    radial-gradient(ellipse 50px 60px at 78% 64%, rgba(255,45,148,0.45) 0%, transparent 72%),
-    radial-gradient(ellipse 40px 38px at 54% 22%, rgba(255,209,0,0.45) 0%, transparent 68%);
-}
-.sticker-completed.splat-purple::before {
-  background-image:
-    radial-gradient(ellipse 60px 42px at 22% 32%, rgba(123,47,255,0.5) 0%, rgba(123,47,255,0.38) 55%, transparent 70%),
-    radial-gradient(ellipse 50px 60px at 78% 63%, rgba(0,229,255,0.45) 0%, transparent 72%),
-    radial-gradient(ellipse 40px 38px at 55% 20%, rgba(255,45,148,0.4) 0%, transparent 68%);
-}
-/* El rayón diagonal también varía de color */
-.sticker-completed.splat-lime::after    { background: rgba(123,47,255,0.82); box-shadow: 0 18px 0 -3px rgba(123,47,255,0.35); }
-.sticker-completed.splat-magenta::after { background: rgba(255,45,148,0.82); box-shadow: 0 18px 0 -3px rgba(255,45,148,0.35); }
-.sticker-completed.splat-cyan::after    { background: rgba(0,180,220,0.82);  box-shadow: 0 18px 0 -3px rgba(0,180,220,0.35); }
-.sticker-completed.splat-orange::after  { background: rgba(255,107,0,0.85);  box-shadow: 0 18px 0 -3px rgba(255,107,0,0.35); }
-.sticker-completed.splat-purple::after  { background: rgba(123,47,255,0.82); box-shadow: 0 18px 0 -3px rgba(123,47,255,0.35); }
+/* Cada sticker tachado varía: los rayones cambian de tono y de sentido,
+   y el arrugado se voltea, para que no todos se vean idénticos */
+.sticker-completed.splat-lime::after    { filter: hue-rotate(60deg); }
+.sticker-completed.splat-magenta::after { transform: scaleX(-1); }
+.sticker-completed.splat-cyan::after    { filter: hue-rotate(160deg); transform: scaleY(-1); }
+.sticker-completed.splat-orange::after  { filter: hue-rotate(-40deg); transform: scale(-1, -1); }
+.sticker-completed.splat-purple::after  { filter: hue-rotate(250deg); }
+.sticker-completed.splat-magenta::before { transform: scaleX(-1); }
+.sticker-completed.splat-cyan::before    { transform: scaleY(-1); }
+.sticker-completed.splat-orange::before  { transform: scale(-1, -1); }
 
 /* ═══════════════════════════════════════════════════════════
    HORARIO ESCOLAR — bloques tipo cinta / pintura
